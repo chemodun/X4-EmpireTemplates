@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empire Templates - Polish text, page 1972092454 -->
+<diff>
+  <add sel="/language">
+    <page id="1972092454" title="Empire Templates" descr="" voice="no">
+      <!-- mod identity -->
+      <t id="1">Empire Templates</t>
+      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+
+      <!-- Section: Debug (90900) -->
+      <t id="90900">Debugowanie</t>
+      <t id="90910">Poziom debugowania</t>
+      <t id="90911">Brak</t>
+      <t id="90912">Debugowanie</t>
+      <t id="90913">Ślad</t>
+    </page>
+  </add>
+</diff>

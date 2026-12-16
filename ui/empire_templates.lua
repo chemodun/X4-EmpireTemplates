@@ -1,0 +1,1439 @@
+-- Empire Templates: an own page in the Player Info sidebar to save the player's rules and load them in another game.
+
+---@diagnostic disable-next-line: unresolved-require
+local ffi = require("ffi")
+local C = ffi.C
+
+pcall(ffi.cdef, "typedef uint64_t UniverseID;")
+pcall(ffi.cdef, "UniverseID GetPlayerID(void);")
+pcall(ffi.cdef, "const char* GetPlayerName(void);")
+pcall(ffi.cdef, "const char* GetGameStartUIName();")
+pcall(ffi.cdef, "bool FindMacro(const char* macroname);")
+pcall(ffi.cdef, "const char* GetMacroClass(const char* macroname);")
+pcall(ffi.cdef, "uint32_t GetNumAllFactions(bool includehidden);")
+pcall(ffi.cdef, "uint32_t GetAllFactions(const char** result, uint32_t resultlen, bool includehidden);")
+
+local et = {
+  mode = "empire_templates",
+  callbackId = "empire_templates",
+  textPage = 1972092454,
+  icon = "menu_save",
+  configBlackboard = "$EmpireTemplatesConfig",
+  gameIdBlackboard = "$EmpireTemplatesGameId",
+  storeVersion = 1,
+  debugLevel = "none",
+  -- page state, kept across the page's own refreshes
+  selected = nil,
+  preview = nil,
+  confirm = nil,
+  message = nil,
+  focus = "left",
+  tables = {},
+  rows = {},
+}
+
+et.kinds = {
+  { key = "traderule", field = "traderules", title = 11010 },
+  { key = "blacklist", field = "blacklists", title = 9143 },
+  { key = "fightrule", field = "fightrules", title = 7753 },
+}
+
+et.blacklistTypes = { sectortravel = 9165, sectoractivity = 9166, objectactivity = 9167 }
+
+local function write(logFn, message, ...)
+  if select("#", ...) > 0 then
+    message = string.format(message, ...)
+  end
+  logFn("EmpireTemplates: " .. message)
+end
+
+function et.Error(message, ...) write(UIError, message, ...) end
+function et.Debug(message, ...) if et.debugLevel ~= "none" then write(UIDebug, message, ...) end end
+function et.Trace(message, ...) if et.debugLevel == "trace" then write(UITrace, message, ...) end end
+
+function et.PlayerId()
+  return ConvertStringTo64Bit(tostring(C.GetPlayerID()))
+end
+
+function et.ReadDebugLevel()
+  local pid = et.PlayerId()
+  local cfg = pid ~= 0 and GetNPCBlackboard(pid, et.configBlackboard) or nil
+  et.debugLevel = type(cfg) == "table" and tostring(cfg.debugLevel or "none") or "none"
+end
+
+-- the engine has no playthrough id: ours lives on the player and so travels with the saves of this game
+function et.GameId(create)
+  local pid = et.PlayerId()
+  local id = GetNPCBlackboard(pid, et.gameIdBlackboard)
+  if type(id) == "string" and id ~= "" then
+    return id
+  end
+  if create then
+    id = string.format("g%d_%04d", tonumber(C.GetCurrentUTCDataTime()), math.random(0, 9999))
+    SetNPCBlackboard(pid, et.gameIdBlackboard, id)
+    et.Debug("game id %s created", id)
+    return id
+  end
+end
+
+function et.Text(id)
+  return tostring(ReadText(et.textPage, id))
+end
+
+-- default slots: a trade rule per use, a blacklist per type and ship group, one fight rule
+function et.Slots(kind)
+  local slots = {}
+  if kind == "traderule" then
+    for _, use in ipairs({ { "trade", 11017 }, { "supply", 11018 }, { "build", 11019 }, { "transmute", 11045 } }) do
+      table.insert(slots, { key = use[1], label = string.format(et.Text(115), ReadText(1001, use[2])) })
+    end
+  elseif kind == "blacklist" then
+    for _, listType in ipairs({ "sectortravel", "sectoractivity", "objectactivity" }) do
+      for _, group in ipairs({ { key = "civilian", text = 9151 }, { key = "military", text = 9150 } }) do
+        local use = ReadText(1001, et.blacklistTypes[listType]) .. " - " .. ReadText(1001, group.text)
+        table.insert(slots, { key = listType .. ":" .. group.key, type = listType, group = group.key, label = string.format(et.Text(115), use) })
+      end
+    end
+  else
+    table.insert(slots, { key = "attack", label = et.Text(118) })
+  end
+  return slots
+end
+
+-- *** Rules of this game ***
+
+local function stringList(array, count)
+  local list = {}
+  for i = 0, count - 1 do
+    list[#list + 1] = ffi.string(array[i])
+  end
+  table.sort(list)
+  return list
+end
+
+local function byId(a, b)
+  return a.id < b.id
+end
+
+function et.ReadTradeRules()
+  local ids, rules = {}, {}
+  Helper.ffiVLA(ids, "TradeRuleID", C.GetNumAllTradeRules, C.GetAllTradeRules)
+  for _, id in ipairs(ids) do
+    local counts = C.GetTradeRuleInfoCounts(id)
+    local buf = ffi.new("TradeRuleInfo")
+    buf.numfactions = counts.numfactions
+    buf.factions = Helper.ffiNewHelper("const char*[?]", counts.numfactions)
+    if C.GetTradeRuleInfo(buf, id) then
+      local defaults = {}
+      if C.IsPlayerTradeRuleDefault(id, "buy") and C.IsPlayerTradeRuleDefault(id, "sell") then
+        defaults.trade = true
+      end
+      for _, use in ipairs({ "supply", "build", "transmute" }) do
+        if C.IsPlayerTradeRuleDefault(id, use) then
+          defaults[use] = true
+        end
+      end
+      table.insert(rules, { id = id, name = ffi.string(buf.name), iswhitelist = buf.iswhitelist or nil, factions = stringList(buf.factions, buf.numfactions), defaults = defaults })
+    end
+  end
+  table.sort(rules, byId)
+  return rules
+end
+
+-- macros are kept raw: sector ids differ between games, sector macros do not
+function et.ReadBlacklists()
+  local ids, rules = {}, {}
+  Helper.ffiVLA(ids, "BlacklistID", C.GetNumAllBlacklists, C.GetAllBlacklists)
+  for _, id in ipairs(ids) do
+    local counts = C.GetBlacklistInfoCounts(id)
+    local buf = ffi.new("BlacklistInfo2")
+    buf.nummacros = counts.nummacros
+    buf.macros = Helper.ffiNewHelper("const char*[?]", counts.nummacros)
+    buf.numfactions = counts.numfactions
+    buf.factions = Helper.ffiNewHelper("const char*[?]", counts.numfactions)
+    if C.GetBlacklistInfo2(buf, id) then
+      local listType = ffi.string(buf.type)
+      local defaults = {}
+      for _, group in ipairs({ "civilian", "military" }) do
+        if C.IsPlayerBlacklistDefault(id, listType, group) then
+          defaults[group] = true
+        end
+      end
+      table.insert(rules, {
+        id = id,
+        name = ffi.string(buf.name),
+        type = listType,
+        macros = stringList(buf.macros, buf.nummacros),
+        usemacrowhitelist = buf.usemacrowhitelist or nil,
+        factions = stringList(buf.factions, buf.numfactions),
+        usefactionwhitelist = buf.usefactionwhitelist or nil,
+        relation = ffi.string(buf.relation),
+        hazardous = buf.hazardous or nil,
+        defaults = defaults,
+      })
+    end
+  end
+  table.sort(rules, byId)
+  return rules
+end
+
+-- an empty setting is the faction default and is written back as such
+local function fightSetting(value)
+  value = tostring(value or "")
+  return (value == "default") and "" or value
+end
+
+function et.ReadFightRules()
+  local ids, rules = {}, {}
+  Helper.ffiVLA(ids, "FightRuleID", C.GetNumAllFightRules, C.GetAllFightRules)
+  for _, id in ipairs(ids) do
+    local counts = C.GetFightRuleInfoCounts(id)
+    local buf = ffi.new("FightRuleInfo")
+    buf.numfactions = counts.numfactions
+    buf.factions = Helper.ffiNewHelper("UIFightRuleSetting[?]", counts.numfactions)
+    if C.GetFightRuleInfo(buf, id) then
+      local settings = {}
+      for i = 0, buf.numfactions - 1 do
+        table.insert(settings, { faction = ffi.string(buf.factions[i].factionid), civilian = fightSetting(ffi.string(buf.factions[i].civiliansetting)), military = fightSetting(ffi.string(buf.factions[i].militarysetting)) })
+      end
+      table.sort(settings, function(a, b) return a.faction < b.faction end)
+      table.insert(rules, { id = id, name = ffi.string(buf.name), settings = settings, defaults = C.IsPlayerFightRuleDefault(id, "attack") and { attack = true } or {} })
+    end
+  end
+  table.sort(rules, byId)
+  return rules
+end
+
+function et.ReadGame()
+  return { traderule = et.ReadTradeRules(), blacklist = et.ReadBlacklists(), fightrule = et.ReadFightRules() }
+end
+
+local function cStrings(list)
+  local array = Helper.ffiNewHelper("const char*[?]", #list)
+  for i, value in ipairs(list) do
+    array[i - 1] = Helper.ffiNewString(value)
+  end
+  return array
+end
+
+-- entries this game does not know are left out and counted
+local function keepKnown(list, isKnown, ctx)
+  local result = {}
+  for _, value in ipairs(list) do
+    if isKnown(value) then
+      result[#result + 1] = value
+    else
+      ctx.dropped = ctx.dropped + 1
+      et.Debug("left out, unknown in this game: %s", type(value) == "table" and tostring(value.faction) or tostring(value))
+    end
+  end
+  return result
+end
+
+-- every faction of this game, met or not; the factions library holds only the met ones
+function et.KnownFactions()
+  local known = {}
+  local count = C.GetNumAllFactions(true)
+  local buf = ffi.new("const char*[?]", count)
+  count = C.GetAllFactions(buf, count, true)
+  for i = 0, count - 1 do
+    known[ffi.string(buf[i])] = true
+  end
+  return known
+end
+
+-- FindMacro is the only check that does not log an error for a missing macro
+local function isSectorMacro(macro)
+  return C.FindMacro(macro) and ffi.string(C.GetMacroClass(macro)) == "sector"
+end
+
+-- returns the rule id; an id given updates that rule, none creates one
+function et.WriteRule(kind, rule, id, name, ctx)
+  local function isFaction(faction) return ctx.factions[faction] end
+  name = Helper.ffiNewString(name or rule.name)
+  if kind == "traderule" then
+    local factions = keepKnown(rule.factions, isFaction, ctx)
+    local info = ffi.new("TradeRuleInfo")
+    info.name = name
+    info.iswhitelist = rule.iswhitelist == true
+    info.numfactions = #factions
+    info.factions = cStrings(factions)
+    if id then
+      info.id = id
+      C.UpdateTradeRule(info)
+      return id
+    end
+    return C.CreateTradeRule(info)
+  elseif kind == "blacklist" then
+    local macros = keepKnown(rule.macros, isSectorMacro, ctx)
+    local factions = keepKnown(rule.factions, isFaction, ctx)
+    local info = ffi.new("BlacklistInfo2")
+    info.type = Helper.ffiNewString(rule.type)
+    info.name = name
+    info.relation = Helper.ffiNewString(rule.relation)
+    info.hazardous = rule.hazardous == true
+    info.nummacros = #macros
+    info.macros = cStrings(macros)
+    info.usemacrowhitelist = rule.usemacrowhitelist == true
+    info.numfactions = #factions
+    info.factions = cStrings(factions)
+    info.usefactionwhitelist = rule.usefactionwhitelist == true
+    if id then
+      info.id = id
+      C.UpdateBlacklist2(info)
+      return id
+    end
+    return C.CreateBlacklist2(info)
+  end
+  local settings = keepKnown(rule.settings, function(setting) return ctx.factions[setting.faction] end, ctx)
+  local info = ffi.new("FightRuleInfo")
+  info.name = name
+  info.numfactions = #settings
+  info.factions = Helper.ffiNewHelper("UIFightRuleSetting[?]", #settings)
+  for i, setting in ipairs(settings) do
+    info.factions[i - 1].factionid = Helper.ffiNewString(setting.faction)
+    info.factions[i - 1].civiliansetting = Helper.ffiNewString(setting.civilian)
+    info.factions[i - 1].militarysetting = Helper.ffiNewString(setting.military)
+  end
+  if id then
+    info.id = id
+    C.UpdateFightRule(info)
+    return id
+  end
+  return C.CreateFightRule(info)
+end
+
+function et.SetDefault(kind, slot, id)
+  if kind == "traderule" then
+    if slot.key == "trade" then
+      C.SetPlayerTradeRuleDefault(id, "buy", true)
+      C.SetPlayerTradeRuleDefault(id, "sell", true)
+    else
+      C.SetPlayerTradeRuleDefault(id, slot.key, true)
+    end
+  elseif kind == "blacklist" then
+    C.SetPlayerBlacklistDefault(id, slot.type, slot.group, true)
+  else
+    C.SetPlayerFightRuleDefault(id, "attack", true)
+  end
+end
+
+-- *** Templates: stored across games in uidata.xml ***
+
+function et.Store()
+  ---@diagnostic disable-next-line: undefined-global
+  if type(__EMPIRE_TEMPLATES_STORE) ~= "table" then
+    ---@diagnostic disable-next-line: global-in-non-module
+    __EMPIRE_TEMPLATES_STORE = {}
+  end
+  local store = __EMPIRE_TEMPLATES_STORE
+  if type(store.sets) ~= "table" then
+    store.sets = {}
+  end
+  store.version = et.storeVersion
+  return store
+end
+
+local function deepCopy(value)
+  if type(value) ~= "table" then
+    return value
+  end
+  local result = {}
+  for k, v in pairs(value) do
+    result[k] = deepCopy(v)
+  end
+  return result
+end
+
+function et.SaveCurrent()
+  local game = et.ReadGame()
+  local gameId = et.GameId(true)
+  local set = {
+    gamestart = ffi.string(C.GetGameStartName()),
+    gamestartName = ffi.string(C.GetGameStartUIName()),
+    pilot = ffi.string(C.GetPlayerName()),
+    savedAt = tonumber(C.GetCurrentUTCDataTime()),
+    gameTime = C.GetCurrentGameTime(),
+  }
+  local counts, defaults = {}, 0
+  for _, kind in ipairs(et.kinds) do
+    set[kind.field] = {}
+    for _, rule in ipairs(game[kind.key]) do
+      local copy = deepCopy(rule)
+      copy.id = nil
+      for _ in pairs(copy.defaults) do
+        defaults = defaults + 1
+      end
+      if next(copy.defaults) == nil then
+        copy.defaults = nil
+      end
+      table.insert(set[kind.field], copy)
+    end
+    table.insert(counts, #set[kind.field])
+  end
+  et.Store().sets[gameId] = set
+  C.SaveUIUserData()
+  et.message = { side = "left", text = string.format(et.Text(1003), counts[1], counts[2], counts[3], defaults) }
+  et.Debug("saved %s as %s: %d trade rules, %d blacklists, %d fight rules, %d defaults", set.gamestartName .. " - " .. set.pilot, gameId, counts[1], counts[2], counts[3], defaults)
+end
+
+function et.DeleteSet(gameId)
+  et.Store().sets[gameId] = nil
+  C.SaveUIUserData()
+  et.Debug("deleted %s", gameId)
+end
+
+-- uidata.xml returns numeric-looking strings as numbers and may return flags as numbers or strings
+local function flag(value)
+  return (value == true or value == 1 or value == "true") or nil
+end
+
+local function strings(value)
+  local result = {}
+  if type(value) == "table" then
+    for _, s in ipairs(value) do
+      result[#result + 1] = tostring(s)
+    end
+  end
+  table.sort(result)
+  return result
+end
+
+local function flags(value)
+  local result = {}
+  if type(value) == "table" then
+    for k, v in pairs(value) do
+      if flag(v) then
+        result[tostring(k)] = true
+      end
+    end
+  end
+  return result
+end
+
+function et.NormalizeRule(kind, stored)
+  local rule = { name = tostring(stored.name or ""), defaults = flags(stored.defaults) }
+  if kind == "traderule" then
+    rule.iswhitelist = flag(stored.iswhitelist)
+    rule.factions = strings(stored.factions)
+  elseif kind == "blacklist" then
+    rule.type = tostring(stored.type or "")
+    rule.macros = strings(stored.macros)
+    rule.usemacrowhitelist = flag(stored.usemacrowhitelist)
+    rule.factions = strings(stored.factions)
+    rule.usefactionwhitelist = flag(stored.usefactionwhitelist)
+    rule.relation = tostring(stored.relation or "")
+    rule.hazardous = flag(stored.hazardous)
+  else
+    rule.settings = {}
+    for _, s in ipairs(type(stored.settings) == "table" and stored.settings or {}) do
+      table.insert(rule.settings, { faction = tostring(s.faction or ""), civilian = fightSetting(s.civilian), military = fightSetting(s.military) })
+    end
+    table.sort(rule.settings, function(a, b) return a.faction < b.faction end)
+  end
+  return rule
+end
+
+function et.SetHeader(gameId, stored)
+  local set = {
+    gameId = gameId,
+    gamestartName = tostring(stored.gamestartName or ""),
+    pilot = tostring(stored.pilot or ""),
+    savedAt = tonumber(stored.savedAt) or 0,
+    gameTime = tonumber(stored.gameTime) or 0,
+  }
+  set.name = set.gamestartName .. " - " .. set.pilot
+  return set
+end
+
+function et.GetSet(gameId)
+  local stored = et.Store().sets[gameId]
+  if type(stored) ~= "table" then
+    return nil
+  end
+  local set = et.SetHeader(gameId, stored)
+  for _, kind in ipairs(et.kinds) do
+    set[kind.field] = {}
+    for _, rule in ipairs(type(stored[kind.field]) == "table" and stored[kind.field] or {}) do
+      if type(rule) == "table" then
+        table.insert(set[kind.field], et.NormalizeRule(kind.key, rule))
+      end
+    end
+  end
+  return set
+end
+
+-- this game first, then the newest
+function et.SetList()
+  local current = et.GameId(false)
+  local list = {}
+  for gameId, stored in pairs(et.Store().sets) do
+    if type(stored) == "table" then
+      local set = et.SetHeader(tostring(gameId), stored)
+      set.isCurrent = set.gameId == current
+      table.insert(list, set)
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.isCurrent ~= b.isCurrent then
+      return a.isCurrent
+    end
+    return a.savedAt > b.savedAt
+  end)
+  return list
+end
+
+-- *** Comparing a template with this game ***
+
+local function ruleKey(kind, rule)
+  return (kind == "blacklist" and (rule.type .. "|") or "") .. rule.name
+end
+
+-- same name (and type) pairs up in order, so duplicate names match one to one
+function et.Match(kind, templateRules, gameRules)
+  local pool, seen, matches = {}, {}, {}
+  for _, rule in ipairs(gameRules) do
+    local key = ruleKey(kind, rule)
+    pool[key] = pool[key] or {}
+    table.insert(pool[key], rule)
+  end
+  for i, rule in ipairs(templateRules) do
+    local key = ruleKey(kind, rule)
+    seen[key] = (seen[key] or 0) + 1
+    matches[i] = pool[key] and pool[key][seen[key]]
+  end
+  return matches
+end
+
+local function sameList(a, b)
+  if #a ~= #b then
+    return false
+  end
+  for i = 1, #a do
+    if a[i] ~= b[i] then
+      return false
+    end
+  end
+  return true
+end
+
+function et.SameRule(kind, a, b)
+  if kind == "traderule" then
+    return a.iswhitelist == b.iswhitelist and sameList(a.factions, b.factions)
+  elseif kind == "blacklist" then
+    local sameFlags = a.relation == b.relation and a.hazardous == b.hazardous and a.usemacrowhitelist == b.usemacrowhitelist and a.usefactionwhitelist == b.usefactionwhitelist
+    return sameFlags and sameList(a.macros, b.macros) and sameList(a.factions, b.factions)
+  end
+  if #a.settings ~= #b.settings then
+    return false
+  end
+  for i, s in ipairs(a.settings) do
+    local t = b.settings[i]
+    if s.faction ~= t.faction or s.civilian ~= t.civilian or s.military ~= t.military then
+      return false
+    end
+  end
+  return true
+end
+
+---@param rules table[]
+function et.DefaultIndex(kind, rules)
+  local index = {}
+  for i, rule in ipairs(rules) do
+    for key in pairs(rule.defaults) do
+      index[kind == "blacklist" and (rule.type .. ":" .. key) or key] = i
+    end
+  end
+  return index
+end
+
+local fightSettingTexts = { ["engage/default"] = 7759, ["default/engage"] = 7760, ["hold/engage"] = 7761, ["default/default"] = 7762, ["hold/default"] = 7763, ["default/hold"] = 7764, ["hold/hold"] = 7765 }
+
+local function fightSettingText(setting)
+  local key = (setting.civilian ~= "" and setting.civilian or "default") .. "/" .. (setting.military ~= "" and setting.military or "default")
+  return fightSettingTexts[key] and ReadText(1001, fightSettingTexts[key]) or key
+end
+
+-- the macro name, as the sector component reads "Unknown Sector" until explored
+local function sectorName(macro)
+  local name = isSectorMacro(macro) and GetMacroData(macro, "name")
+  return (type(name) == "string" and name ~= "") and name or macro
+end
+
+local function missing(list, have)
+  local present, result = {}, {}
+  for _, value in ipairs(have) do
+    present[value] = true
+  end
+  for _, value in ipairs(list) do
+    if not present[value] then
+      result[#result + 1] = value
+    end
+  end
+  return result
+end
+
+local function addOnce(list, value)
+  for _, existing in ipairs(list) do
+    if existing == value then
+      return
+    end
+  end
+  table.insert(list, value)
+end
+
+local function yesNo(value)
+  return ReadText(1001, value and 2617 or 2618)
+end
+
+local function labelled(label, value)
+  return label .. ReadText(1001, 120) .. " " .. value
+end
+
+-- names of ids for a mouseover, cut after the first dozen
+local function nameList(ids, nameOf)
+  local names = {}
+  for i = 1, math.min(#ids, 12) do
+    names[i] = nameOf(ids[i])
+  end
+  if #ids > 12 then
+    names[#names + 1] = "+" .. (#ids - 12)
+  end
+  return table.concat(names, ", ")
+end
+
+local function factionNamer(knownFactions)
+  return function(faction)
+    local name = knownFactions[faction] and GetFactionData(faction, "name")
+    return (type(name) == "string" and name ~= "") and name or faction
+  end
+end
+
+-- what a rule holds, shown on its name
+function et.Describe(kind, rule, knownFactions)
+  local lines = {}
+  local factionName = factionNamer(knownFactions)
+  local function list(textId, ids, nameOf)
+    if #ids > 0 then
+      lines[#lines + 1] = labelled(et.Text(textId), nameList(ids, nameOf))
+    end
+  end
+  local function switch(textId, value)
+    if value then
+      lines[#lines + 1] = labelled(ReadText(1001, textId), yesNo(true))
+    end
+  end
+
+  if kind == "traderule" then
+    switch(11020, rule.iswhitelist)
+    list(160, rule.factions, factionName)
+  elseif kind == "blacklist" then
+    switch(11043, rule.usemacrowhitelist)
+    list(161, rule.macros, sectorName)
+    switch(9153, rule.relation == "enemy")
+    switch(9152, rule.hazardous)
+    switch(11020, rule.usefactionwhitelist)
+    list(160, rule.factions, factionName)
+  else
+    for _, setting in ipairs(rule.settings) do
+      lines[#lines + 1] = labelled(factionName(setting.faction), fightSettingText(setting))
+    end
+  end
+  return #lines > 0 and table.concat(lines, "\n") or et.Text(166)
+end
+
+-- how a template rule and the rule of this game it is aimed at differ, shown on the status
+function et.Differences(kind, rule, match, knownFactions)
+  local lines = {}
+  local factionName = factionNamer(knownFactions)
+  local function lists(textId, ours, theirs, nameOf)
+    for _, side in ipairs({ { missing(ours, theirs), 162 }, { missing(theirs, ours), 163 } }) do
+      if #side[1] > 0 then
+        lines[#lines + 1] = string.format(et.Text(side[2]), et.Text(textId), nameList(side[1], nameOf))
+      end
+    end
+  end
+  local function switch(textId, ours, theirs)
+    if (ours == true) ~= (theirs == true) then
+      lines[#lines + 1] = string.format(et.Text(164), ReadText(1001, textId), yesNo(ours), yesNo(theirs))
+    end
+  end
+
+  if kind == "traderule" then
+    switch(11020, rule.iswhitelist, match.iswhitelist)
+    lists(160, rule.factions, match.factions, factionName)
+  elseif kind == "blacklist" then
+    switch(11043, rule.usemacrowhitelist, match.usemacrowhitelist)
+    lists(161, rule.macros, match.macros, sectorName)
+    switch(9153, rule.relation == "enemy", match.relation == "enemy")
+    switch(9152, rule.hazardous, match.hazardous)
+    switch(11020, rule.usefactionwhitelist, match.usefactionwhitelist)
+    lists(160, rule.factions, match.factions, factionName)
+  else
+    local ours, theirs, order = {}, {}, {}
+    for _, setting in ipairs(rule.settings) do
+      ours[setting.faction] = fightSettingText(setting)
+      order[#order + 1] = setting.faction
+    end
+    for _, setting in ipairs(match.settings) do
+      theirs[setting.faction] = fightSettingText(setting)
+      if not ours[setting.faction] then
+        order[#order + 1] = setting.faction
+      end
+    end
+    for _, faction in ipairs(order) do
+      if ours[faction] ~= theirs[faction] then
+        lines[#lines + 1] = string.format(et.Text(164), factionName(faction), ours[faction] or ReadText(1001, 7762), theirs[faction] or ReadText(1001, 7762))
+      end
+    end
+  end
+  return table.concat(lines, "\n")
+end
+
+-- what the template adds to or changes in the rule of this game; its own entries start ticked, changed switches do not
+function et.MergeEntries(kind, rule, match, knownFactions)
+  local entries = {}
+  local factionName = factionNamer(knownFactions)
+  local function add(label, checked, apply)
+    table.insert(entries, { label = label, checked = checked, apply = apply })
+  end
+  local function addFaction(faction)
+    add(string.format(et.Text(140), factionName(faction)), true, function(target) addOnce(target.factions, faction) end)
+  end
+  local function switch(textId, value)
+    return string.format(et.Text(142), ReadText(1001, textId), yesNo(value))
+  end
+
+  if kind == "traderule" then
+    for _, faction in ipairs(missing(rule.factions, match.factions)) do
+      addFaction(faction)
+    end
+    if rule.iswhitelist ~= match.iswhitelist then
+      add(switch(11020, rule.iswhitelist), false, function(target) target.iswhitelist = rule.iswhitelist end)
+    end
+  elseif kind == "blacklist" then
+    for _, macro in ipairs(missing(rule.macros, match.macros)) do
+      add(string.format(et.Text(141), sectorName(macro)), true, function(target) addOnce(target.macros, macro) end)
+    end
+    for _, faction in ipairs(missing(rule.factions, match.factions)) do
+      addFaction(faction)
+    end
+    if rule.usemacrowhitelist ~= match.usemacrowhitelist then
+      add(switch(11043, rule.usemacrowhitelist), false, function(target) target.usemacrowhitelist = rule.usemacrowhitelist end)
+    end
+    if rule.usefactionwhitelist ~= match.usefactionwhitelist then
+      add(switch(11020, rule.usefactionwhitelist), false, function(target) target.usefactionwhitelist = rule.usefactionwhitelist end)
+    end
+    if rule.relation ~= match.relation then
+      add(switch(9153, rule.relation == "enemy"), false, function(target) target.relation = rule.relation end)
+    end
+    if rule.hazardous ~= match.hazardous then
+      add(switch(9152, rule.hazardous), false, function(target) target.hazardous = rule.hazardous end)
+    end
+  else
+    local have = {}
+    for _, setting in ipairs(match.settings) do
+      have[setting.faction] = setting
+    end
+    for _, setting in ipairs(rule.settings) do
+      local current = have[setting.faction]
+      if not current or current.civilian ~= setting.civilian or current.military ~= setting.military then
+        add(string.format(et.Text(current and 144 or 143), labelled(factionName(setting.faction), fightSettingText(setting))), not current, function(target)
+          for i, entry in ipairs(target.settings) do
+            if entry.faction == setting.faction then
+              target.settings[i] = setting
+              return
+            end
+          end
+          table.insert(target.settings, setting)
+        end)
+      end
+    end
+  end
+  return entries
+end
+
+-- status, merge entries and tick follow the rule of this game a template rule is aimed at; changed rows start ticked
+function et.SetTarget(group, item, match)
+  local kind = group.kind.key
+  item.match = match
+  item.status = (not match and "new") or (et.SameRule(kind, item.rule, match) and "same") or "differs"
+  item.checked = item.status ~= "same"
+  item.merge = (item.status == "differs") and et.MergeEntries(kind, item.rule, match, group.knownFactions) or nil
+end
+
+-- a default is unchanged when this game's default for the slot already is the template rule's target
+function et.UpdateDefaults(group)
+  for _, default in ipairs(group.defaults) do
+    local status = (default.item.match and group.haveDefaults[default.slot.key] == default.item.match) and "same" or "differs"
+    if status ~= default.status then
+      default.status = status
+      default.checked = status ~= "same"
+    end
+  end
+end
+
+-- rules start paired by name; the player can aim each at any rule of this game of the same kind
+function et.BuildPreview(gameId)
+  local set = gameId and et.GetSet(gameId)
+  if not set then
+    return nil
+  end
+  local game = et.ReadGame()
+  local knownFactions = et.KnownFactions()
+  local preview = { set = set, groups = {} }
+  for _, kind in ipairs(et.kinds) do
+    local rules = set[kind.field] --[[@as table[] ]]
+    local current = game[kind.key]
+    local group = { kind = kind, items = {}, defaults = {}, current = current, haveDefaults = {}, knownFactions = knownFactions }
+    for key, index in pairs(et.DefaultIndex(kind.key, current)) do
+      group.haveDefaults[key] = current[index]
+    end
+    local matches = et.Match(kind.key, rules, current)
+    for i, rule in ipairs(rules) do
+      group.items[i] = { rule = rule, action = "overwrite", defaults = {} }
+      et.SetTarget(group, group.items[i], matches[i])
+    end
+    local wanted = et.DefaultIndex(kind.key, rules)
+    for _, slot in ipairs(et.Slots(kind.key)) do
+      if wanted[slot.key] then
+        local item = group.items[wanted[slot.key]] --[[@as table]]
+        local default = { slot = slot, item = item }
+        table.insert(group.defaults, default)
+        table.insert(item.defaults, default)
+      end
+    end
+    et.UpdateDefaults(group)
+    table.insert(preview.groups, group)
+    et.Trace("%s: %d rules, %d defaults in the template", kind.key, #group.items, #group.defaults)
+  end
+  return preview
+end
+
+local function itemActive(item)
+  return item.status ~= "same"
+end
+
+-- a default needs its rule in this game after the load
+local function defaultActive(default)
+  return default.status ~= "same" and (default.item.checked or default.item.match ~= nil)
+end
+
+-- the action every changed rule of the group shares, or "rule" when they differ
+local function groupMode(group)
+  local mode
+  for _, item in ipairs(group.items) do
+    if item.status == "differs" then
+      if mode and mode ~= item.action then
+        return "rule"
+      end
+      mode = item.action
+    end
+  end
+  return mode or "overwrite"
+end
+
+-- what a load would do with the ticks and choices as they are; changes = rows that differ from this game at all
+function et.Plan(preview)
+  local plan = { created = 0, updated = 0, merged = 0, defaults = 0, total = 0, changes = 0 }
+  for _, group in ipairs(preview.groups) do
+    for _, item in ipairs(group.items) do
+      if itemActive(item) then
+        plan.changes = plan.changes + 1
+        if item.checked then
+          local result, count = "updated", 1
+          if item.status == "new" or item.action == "copy" then
+            result = "created"
+          elseif item.action == "merge" then
+            result, count = "merged", 0
+            for _, entry in ipairs(item.merge) do
+              if entry.checked then
+                count = 1
+              end
+            end
+          end
+          plan[result] = plan[result] + count
+          plan.total = plan.total + count
+        end
+      end
+    end
+    for _, default in ipairs(group.defaults) do
+      if default.status ~= "same" then
+        plan.changes = plan.changes + 1
+        if default.checked and defaultActive(default) then
+          plan.defaults = plan.defaults + 1
+          plan.total = plan.total + 1
+        end
+      end
+    end
+  end
+  return plan
+end
+
+local function planText(plan)
+  local parts = {}
+  for _, part in ipairs({ { plan.created, 106 }, { plan.updated, 107 }, { plan.merged, 108 }, { plan.defaults, 109 } }) do
+    if part[1] > 0 then
+      parts[#parts + 1] = string.format(et.Text(part[2]), part[1])
+    end
+  end
+  return table.concat(parts, ", ")
+end
+
+-- a new rule keeps the template's name unless this game already has one by it
+local function newName(group, rule)
+  for _, existing in ipairs(group.current) do
+    if existing.name == rule.name then
+      return rule.name .. " " .. et.Text(125)
+    end
+  end
+  return rule.name
+end
+
+function et.Load(preview)
+  local ctx = { factions = et.KnownFactions(), dropped = 0 }
+  local n = { created = 0, updated = 0, merged = 0, copied = 0, defaults = 0 }
+  for _, group in ipairs(preview.groups) do
+    local kind = group.kind.key
+    -- rows aimed at the same rule build on each other
+    local written = {}
+    for _, item in ipairs(group.items) do
+      item.resultId = item.match and item.match.id
+      if item.checked and itemActive(item) then
+        local action = (item.status == "new") and "create" or item.action
+        if action == "overwrite" then
+          local rule = deepCopy(item.rule)
+          rule.name = item.match.name
+          et.WriteRule(kind, rule, item.match.id, nil, ctx)
+          written[item.match.id] = rule
+          n.updated = n.updated + 1
+        elseif action == "merge" then
+          local target, applied = written[item.match.id] or deepCopy(item.match), 0
+          for _, entry in ipairs(item.merge) do
+            if entry.checked then
+              entry.apply(target)
+              applied = applied + 1
+            end
+          end
+          if applied > 0 then
+            et.WriteRule(kind, target, item.match.id, nil, ctx)
+            written[item.match.id] = target
+            n.merged = n.merged + 1
+          end
+        else
+          local id = et.WriteRule(kind, item.rule, nil, newName(group, item.rule), ctx)
+          if id ~= 0 then
+            item.resultId = id
+            n[action == "copy" and "copied" or "created"] = n[action == "copy" and "copied" or "created"] + 1
+          else
+            et.Error("%s '%s' was not created", kind, item.rule.name)
+          end
+        end
+      end
+    end
+    for _, default in ipairs(group.defaults) do
+      if default.checked and defaultActive(default) and default.item.resultId then
+        et.SetDefault(kind, default.slot, default.item.resultId)
+        n.defaults = n.defaults + 1
+      end
+    end
+  end
+  et.Debug("loaded %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d entries left out", preview.set.gameId, n.created, n.updated, n.merged, n.copied, n.defaults, ctx.dropped)
+  local message = string.format(et.Text(1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults }))
+  if ctx.dropped > 0 then
+    message = message .. " " .. string.format(et.Text(1004), ctx.dropped)
+  end
+  return message
+end
+
+-- *** Page ***
+
+-- keeps both tables' scroll and selection and the page state through vanilla's info frame rebuild
+function et.Refresh(menu, focus)
+  et.focus = focus or et.focus
+  for side, handle in pairs(et.tables) do
+    if handle.id then
+      et.rows[side] = { top = GetTopRow(handle.id), selected = Helper.currentTableRow[handle.id] }
+    end
+  end
+  et.keepState = true
+  menu.refreshInfoFrame()
+  et.keepState = nil
+end
+
+local function restoreRows(ftable, side)
+  local rows = et.rows[side]
+  if rows then
+    if rows.top and rows.top <= #ftable.rows then
+      ftable:setTopRow(rows.top)
+    end
+    if rows.selected and rows.selected <= #ftable.rows then
+      ftable:setSelectedRow(rows.selected)
+    end
+  end
+end
+
+local function addConfirm(ftable, text, onConfirm, onCancel, fixed)
+  local first = math.floor(ftable.numcolumns / 2)
+  local row = ftable:addRow(false, { fixed = fixed })
+  row[1]:setColSpan(ftable.numcolumns):createText(text, { wordwrap = true, color = Color["text_warning"] })
+  row = ftable:addRow(true, { fixed = fixed })
+  row[1]:setColSpan(first):createButton({}):setText(ReadText(1001, 2821), { halign = "center" })
+  row[1].handlers.onClick = onConfirm
+  row[first + 1]:setColSpan(ftable.numcolumns - first):createButton({}):setText(ReadText(1001, 64), { halign = "center" })
+  row[first + 1].handlers.onClick = onCancel
+end
+
+function et.OnSave(menu)
+  local gameId = et.GameId(false)
+  local stored = gameId and et.Store().sets[gameId]
+  et.message = nil
+  if type(stored) == "table" then
+    et.confirm = { kind = "save", when = Helper.getPassedUTCTime(tonumber(stored.savedAt) or 0) }
+  else
+    et.SaveCurrent()
+    et.selected = et.selected or et.GameId(false)
+    et.preview = et.BuildPreview(et.selected)
+  end
+  et.Refresh(menu, "left")
+end
+
+-- left: what a template is, Save, the templates, Delete for the selected one
+function et.CreateList(menu, frame, x, y, width)
+  local ftable = frame:addTable(2, { tabOrder = 1, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "left" })
+  local row = ftable:addRow(false, { fixed = true })
+  row[1]:setColSpan(2):createText(et.Text(110), Helper.headerRowCenteredProperties)
+  row = ftable:addRow(false, { fixed = true })
+  row[1]:setColSpan(2):createText(et.Text(130), { wordwrap = true, color = Color["text_inactive"] })
+
+  local function cancel()
+    et.confirm = nil
+    et.Refresh(menu, "left")
+  end
+  if et.confirm and et.confirm.kind == "save" then
+    addConfirm(ftable, string.format(et.Text(101), et.confirm.when), function()
+      et.confirm = nil
+      et.SaveCurrent()
+      et.preview = et.BuildPreview(et.selected)
+      et.Refresh(menu, "left")
+    end, cancel, true)
+  else
+    row = ftable:addRow(true, { fixed = true })
+    row[1]:setColSpan(2):createButton({}):setText(et.Text(100), { halign = "center" })
+    row[1].handlers.onClick = function() return et.OnSave(menu) end
+  end
+  if et.message and et.message.side == "left" then
+    row = ftable:addRow(false, { fixed = true })
+    row[1]:setColSpan(2):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
+  end
+
+  local sets, selectedName = et.SetList(), nil
+  if #sets == 0 then
+    row = ftable:addRow(false, {})
+    row[1]:setColSpan(2):createText(et.Text(1000), { wordwrap = true })
+  end
+  for _, set in ipairs(sets) do
+    row = ftable:addRow(true, {})
+    local name = set.isCurrent and (set.name .. " (" .. et.Text(124) .. ")") or set.name
+    local isSelected = set.gameId == et.selected
+    selectedName = isSelected and set.name or selectedName
+    row[1]:setColSpan(2):createButton({ bgColor = isSelected and Color["row_background_selected"] or Color["button_background_default"], mouseOverText = set.name }):setText(name):setText2(Helper.getPassedUTCTime(set.savedAt), { halign = "right" })
+    row[1].handlers.onClick = function()
+      et.selected = set.gameId
+      et.confirm = nil
+      et.message = nil
+      et.preview = et.BuildPreview(set.gameId)
+      et.Refresh(menu, "left")
+    end
+  end
+
+  if selectedName then
+    row = ftable:addRow(false, {})
+    row[1]:setColSpan(2):createText("")
+    if et.confirm and et.confirm.kind == "delete" then
+      addConfirm(ftable, string.format(et.Text(102), selectedName), function()
+        et.confirm = nil
+        et.DeleteSet(et.selected)
+        et.selected, et.preview, et.message = nil, nil, nil
+        et.Refresh(menu, "left")
+      end, cancel)
+    else
+      row = ftable:addRow(true, {})
+      row[1]:setColSpan(2):createButton({}):setText(et.Text(105), { halign = "center" })
+      row[1].handlers.onClick = function()
+        et.confirm = { kind = "delete" }
+        et.message = nil
+        et.Refresh(menu, "left")
+      end
+    end
+  end
+  restoreRows(ftable, "left")
+  return ftable
+end
+
+local statusLook = { new = { 120, "text_positive" }, same = { 121, "text_inactive" }, differs = { 122, "text_warning" } }
+
+local function statusCell(cell, status, details)
+  cell:createText(et.Text(statusLook[status][1]), { color = Color[statusLook[status][2]], mouseOverText = details or "" })
+end
+
+local function modeOptions()
+  return {
+    { id = "overwrite", text = ReadText(1001, 8968), icon = "", displayremoveoption = false, mouseovertext = et.Text(150) },
+    { id = "merge", text = et.Text(127), icon = "", displayremoveoption = false, mouseovertext = et.Text(151) },
+    { id = "copy", text = et.Text(123), icon = "", displayremoveoption = false, mouseovertext = et.Text(152) },
+  }
+end
+
+local function targetOptions(group, item)
+  local options = { { id = "new", text = et.Text(128), icon = "", displayremoveoption = false } }
+  for _, rule in ipairs(group.current) do
+    if group.kind.key ~= "blacklist" or rule.type == item.rule.type then
+      table.insert(options, { id = tostring(rule.id), text = rule.name, icon = "", displayremoveoption = false })
+    end
+  end
+  return options
+end
+
+local function checkBox(cell, checked, active, onClick)
+  cell:createCheckBox(checked, { width = Helper.standardTextHeight, height = Helper.standardTextHeight, active = active })
+  cell.handlers.onClick = function(_, value) onClick(value) end
+end
+
+-- a group: title row, then per template rule its row, its merge entries and the defaults it holds in the template
+function et.AddGroup(menu, ftable, group)
+  local kind = group.kind.key
+  local inactive = Color["text_inactive"]
+  local function refresh()
+    et.Refresh(menu, "right")
+  end
+  local function tick(target)
+    return function(checked)
+      target.checked = checked
+      refresh()
+    end
+  end
+  local active, allChecked, differs = 0, true, 0
+  for _, item in ipairs(group.items) do
+    if itemActive(item) then
+      active = active + 1
+      allChecked = allChecked and item.checked
+      differs = differs + (item.status == "differs" and 1 or 0)
+    end
+  end
+  for _, default in ipairs(group.defaults) do
+    if defaultActive(default) then
+      active = active + 1
+      allChecked = allChecked and default.checked
+    end
+  end
+
+  local row = ftable:addRow(true, {})
+  checkBox(row[1], active > 0 and allChecked, active > 0, function(checked)
+    for _, item in ipairs(group.items) do
+      if itemActive(item) then
+        item.checked = checked
+      end
+    end
+    for _, default in ipairs(group.defaults) do
+      default.checked = checked
+    end
+    refresh()
+  end)
+  row[2]:setColSpan(4):createText(ReadText(1001, group.kind.title), Helper.titleTextProperties)
+  if differs > 1 then
+    local mode, options, label = groupMode(group), modeOptions(), et.Text(126)
+    for _, option in ipairs(options) do
+      if option.id == mode then
+        label = string.format(et.Text(129), option.text)
+      end
+    end
+    row[6]:createDropDown(options, { startOption = (mode ~= "rule") and mode or "", textOverride = label, height = Helper.standardTextHeight })
+    row[6].handlers.onDropDownConfirmed = function(_, id)
+      for _, item in ipairs(group.items) do
+        item.action = id
+      end
+      refresh()
+    end
+  end
+
+  for _, item in ipairs(group.items) do
+    local loadable = itemActive(item)
+    row = ftable:addRow(true, {})
+    checkBox(row[1], item.checked and loadable, loadable, tick(item))
+    local name = item.rule.name
+    if kind == "blacklist" then
+      name = name .. " (" .. ReadText(1001, et.blacklistTypes[item.rule.type] or 9165) .. ")"
+    end
+    row[2]:setColSpan(2):createText(name, { color = (not loadable) and inactive or nil, mouseOverText = et.Describe(kind, item.rule, group.knownFactions) })
+    row[4]:createDropDown(targetOptions(group, item), { startOption = item.match and tostring(item.match.id) or "new", height = Helper.standardTextHeight })
+    row[4].handlers.onDropDownConfirmed = function(_, id)
+      local match
+      for _, rule in ipairs(group.current) do
+        if tostring(rule.id) == id then
+          match = rule
+        end
+      end
+      et.SetTarget(group, item, match)
+      et.UpdateDefaults(group)
+      refresh()
+    end
+    statusCell(row[5], item.status, item.status == "differs" and et.Differences(kind, item.rule, item.match, group.knownFactions))
+    if item.status == "differs" then
+      row[6]:createDropDown(modeOptions(), { startOption = item.action, active = item.checked, height = Helper.standardTextHeight })
+      row[6].handlers.onDropDownConfirmed = function(_, id)
+        item.action = id
+        refresh()
+      end
+      if item.action == "merge" and item.checked then
+        for _, entry in ipairs(item.merge) do
+          row = ftable:addRow(true, {})
+          checkBox(row[2], entry.checked, true, tick(entry))
+          row[3]:setColSpan(4):createText(entry.label)
+        end
+      end
+    elseif item.status == "new" then
+      row[6]:createText(et.Text(item.checked and 132 or 138), { color = (not item.checked) and inactive or nil, mouseOverText = string.format(et.Text(137), newName(group, item.rule)) })
+    else
+      row[6]:createText(et.Text(133), { color = inactive })
+    end
+
+    for _, default in ipairs(item.defaults) do
+      local settable, same = defaultActive(default), default.status == "same"
+      local set = settable and default.checked
+      local holder = group.haveDefaults[default.slot.key]
+      row = ftable:addRow(true, {})
+      checkBox(row[2], set, settable, tick(default))
+      row[3]:createText(default.slot.label, { color = same and inactive or nil })
+      row[4]:createText(holder and string.format(et.Text(119), holder.name) or et.Text(136), { color = inactive })
+      row[5]:setColSpan(2):createText(et.Text(same and 135 or (set and 134 or 138)), { color = (not set) and inactive or nil })
+    end
+  end
+end
+
+-- right: the selected template against this game; everything above the rules stays in view
+function et.CreatePreview(menu, frame, x, y, width)
+  local ftable = frame:addTable(6, { tabOrder = 2, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "right" })
+  ftable:setColWidth(1, Helper.standardTextHeight)
+  ftable:setColWidth(2, Helper.standardTextHeight)
+  ftable:setColWidthPercent(4, 28)
+  ftable:setColWidthPercent(5, 10)
+  ftable:setColWidthPercent(6, 18)
+  local preview = et.preview
+  local inactive = Color["text_inactive"]
+
+  local title = et.Text(1)
+  if preview then
+    title = (preview.set.gameId == et.GameId(false)) and (preview.set.name .. " (" .. et.Text(124) .. ")") or preview.set.name
+  end
+  local row = ftable:addRow(false, { fixed = true })
+  row[1]:setColSpan(6):createText(title, Helper.headerRowCenteredProperties)
+  if et.message and et.message.side == "right" then
+    row = ftable:addRow(false, { fixed = true })
+    row[1]:setColSpan(6):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
+  end
+  if not preview then
+    if next(et.Store().sets) then
+      row = ftable:addRow(false, {})
+      row[1]:setColSpan(6):createText(et.Text(1001), { wordwrap = true })
+    end
+    restoreRows(ftable, "right")
+    return ftable
+  end
+
+  local set, plan = preview.set, et.Plan(preview)
+  local gameTime = ConvertTimeString(set.gameTime, "%d" .. ReadText(1001, 104) .. " %H" .. ReadText(1001, 102) .. " %M" .. ReadText(1001, 103))
+  row = ftable:addRow(false, { fixed = true })
+  row[1]:setColSpan(6):createText(string.format(et.Text(111), Helper.getPassedUTCTime(set.savedAt), gameTime))
+  row = ftable:addRow(false, { fixed = true })
+  row[1]:setColSpan(6):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
+
+  if et.confirm and et.confirm.kind == "load" then
+    addConfirm(ftable, string.format(et.Text(103), planText(plan)), function()
+      et.confirm = nil
+      et.message = { side = "right", text = et.Load(preview) }
+      et.preview = et.BuildPreview(et.selected)
+      et.Refresh(menu, "right")
+    end, function()
+      et.confirm = nil
+      et.Refresh(menu, "right")
+    end, true)
+  else
+    row = ftable:addRow(true, { fixed = true })
+    row[1]:setColSpan(6):createButton({ active = plan.total > 0 }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
+    row[1].handlers.onClick = function()
+      et.confirm = { kind = "load" }
+      et.message = nil
+      et.Refresh(menu, "right")
+    end
+  end
+
+  row = ftable:addRow(false, { fixed = true })
+  row[2]:setColSpan(2):createText(et.Text(117), { color = inactive })
+  row[4]:createText(et.Text(116), { color = inactive })
+  row[5]:createText(et.Text(113), { color = inactive })
+  row[6]:createText(et.Text(114), { color = inactive })
+  for _, group in ipairs(preview.groups) do
+    if #group.items > 0 then
+      et.AddGroup(menu, ftable, group)
+    end
+  end
+  restoreRows(ftable, "right")
+  return ftable
+end
+
+-- a fresh open compares again with this game's rules; the page's own refreshes keep ticks and choices
+function et.CreatePage(menu, frame)
+  if not et.keepState then
+    et.confirm, et.message, et.rows, et.focus = nil, nil, {}, "left"
+    if not (et.selected and et.Store().sets[et.selected]) then
+      -- another game's template first: this game's own one has nothing to load until the rules change
+      local sets = et.SetList()
+      et.selected = sets[1] and sets[1].gameId
+      for _, set in ipairs(sets) do
+        if not set.isCurrent then
+          et.selected = set.gameId
+          break
+        end
+      end
+    end
+    et.preview = et.BuildPreview(et.selected)
+  end
+  -- vanilla's own row restore is meant for its pages
+  menu.settoprow, menu.setselectedrow = nil, nil
+
+  local x = Helper.playerInfoConfig.offsetX + menu.sideBarWidth + Helper.minorPanelSpacing
+  local y = math.max(menu.playerInfoHeight, menu.topLevelHeight)
+  local width = menu.playerInfoFullWidth - menu.sideBarWidth - Helper.borderSize
+  local listWidth = math.floor(width * 0.35)
+  et.tables = {
+    left = et.CreateList(menu, frame, x, y, listWidth),
+    right = et.CreatePreview(menu, frame, x + listWidth + Helper.borderSize, y, width - listWidth - Helper.borderSize),
+  }
+  et.rows = {}
+  et.Trace("page built, selected %s", tostring(et.selected))
+end
+
+-- *** With UIX: the entry goes into vanilla's own sidebar list ***
+
+function et.InstallUix(menu)
+  menu.registerCallback("createLeftBar_on_start", function(config)
+    for _, entry in ipairs(config.leftBar) do
+      if entry.mode == et.mode then
+        return
+      end
+    end
+    local pos = #config.leftBar + 1
+    for i, entry in ipairs(config.leftBar) do
+      if entry.mode == "globalorders" then
+        pos = i + 1
+        break
+      end
+    end
+    table.insert(config.leftBar, pos, { name = et.Text(1), icon = et.icon, mode = et.mode, active = true })
+    et.Debug("sidebar entry added through UIX at %d", pos)
+  end, et.callbackId)
+
+  menu.registerCallback("createInfoFrame_on_info_frame_mode", function(frame)
+    if menu.mode == et.mode then
+      et.CreatePage(menu, frame)
+    end
+  end, et.callbackId)
+end
+
+-- *** Without UIX: vanilla's sidebar list is a local, so the entry is appended to the built bar ***
+
+-- as vanilla does for its own entries: colour, and keep the row selected when ours opens or closes to nothing
+local function markOwnButton(menu, wasOurs)
+  if not (et.row and menu.mainTable) then
+    return
+  end
+  local isOurs = menu.mode == et.mode
+  Helper.updateButtonColor(menu.mainTable, et.row, 1, isOurs and Color["row_background_selected"] or Color["button_background_default"])
+  if isOurs or (wasOurs and menu.mode == nil) then
+    SelectRow(menu.mainTable, et.row)
+  end
+end
+
+function et.InstallWraps(menu)
+  local createLeftBar = menu.createLeftBar
+  menu.createLeftBar = function(frame, ...)
+    -- vanilla shrinks the buttons to the height left under the player info; reserving our two rows there makes them fit too
+    local playerInfoHeight = menu.playerInfoHeight
+    menu.playerInfoHeight = playerInfoHeight + 1.25 * Helper.scaleX(Helper.sidebarWidth) + 2 * Helper.borderSize
+    local ok, err = pcall(createLeftBar, frame, ...)
+    menu.playerInfoHeight = playerInfoHeight
+    if not ok then
+      error(err)
+    end
+
+    local ftable = frame.content[#frame.content]
+    if not (ftable and ftable.type == "table" and ftable.numcolumns == 1) then
+      et.Error("sidebar table not found, no entry added")
+      return
+    end
+    local width = menu.sideBarWidth
+    local row = ftable:addRow(false, { fixed = true, bgColor = Color["row_background_blue"] })
+    row[1]:createIcon("mapst_seperator_line", { width = width, height = width / 4 })
+    row = ftable:addRow(true, { fixed = true, bgColor = Color["row_background_blue"] })
+    row[1]:createButton({ active = true, height = width, bgColor = (menu.mode == et.mode) and Color["row_background_selected"] or Color["row_title_background"], mouseOverText = et.Text(1) }):setIcon(et.icon)
+    row[1].handlers.onClick = function() return menu.buttonTogglePlayerInfo(et.mode) end
+    et.row = #ftable.rows
+    et.Debug("sidebar entry appended at row %d", et.row)
+  end
+
+  local buttonTogglePlayerInfo = menu.buttonTogglePlayerInfo
+  menu.buttonTogglePlayerInfo = function(...)
+    local wasOurs = menu.mode == et.mode
+    local result = buttonTogglePlayerInfo(...)
+    markOwnButton(menu, wasOurs)
+    return result
+  end
+
+  local deactivatePlayerInfo = menu.deactivatePlayerInfo
+  menu.deactivatePlayerInfo = function(...)
+    local wasOurs = menu.mode == et.mode
+    local result = deactivatePlayerInfo(...)
+    markOwnButton(menu, wasOurs)
+    return result
+  end
+
+  -- vanilla builds the info frame for any mode; the page is added just before that frame is displayed
+  local createTopLevel = menu.createTopLevel
+  menu.createTopLevel = function(frame, ...)
+    local result = createTopLevel(frame, ...)
+    if menu.mode == et.mode and frame == menu.infoFrame then
+      frame.display = function(self, ...)
+        self.display = nil
+        et.CreatePage(menu, self)
+        return self:display(...)
+      end
+    end
+    return result
+  end
+end
+
+local function init()
+  RegisterEvent("EmpireTemplates.ConfigChanged", et.ReadDebugLevel)
+  et.ReadDebugLevel()
+
+  local menu = Helper.getMenu("PlayerInfoMenu")
+  if not menu then
+    et.Error("PlayerInfoMenu not found, no sidebar entry")
+    return
+  end
+  if menu.etPatched then
+    return
+  end
+  menu.etPatched = true
+
+  if type(menu.registerCallback) == "function" and type(menu.uix_getConfig) == "function" then
+    et.InstallUix(menu)
+    et.Debug("installed through UIX callbacks")
+  else
+    et.InstallWraps(menu)
+    et.Debug("installed through menu wraps")
+  end
+end
+
+Register_OnLoad_Init(init)
