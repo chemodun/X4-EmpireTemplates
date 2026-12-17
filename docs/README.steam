@@ -76,7 +76,7 @@ The list is grouped per game. A game row shows the game start and the pilot name
 
 [img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/list.png[/img]
 
-In the example the current game and an Emergence game hold four templates each: two saved manually and two autosaves. The Save button is blocked, because the rules have not changed since the latest manually saved template.
+In the example three games hold four templates each: two saved manually and two autosaves. The current game and The Unworthy Entrepreneur game are expanded, the Emergence game is collapsed. The Save button is blocked, because the rules have not changed since the latest manually saved template.
 
 [h2]Saving a template[/h2]
 [list=1]
