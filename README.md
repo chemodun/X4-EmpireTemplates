@@ -1,14 +1,28 @@
 # Empire Templates
 
-Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.
+Save the trade rules, blacklists and fire authorisation overrides of one game as a template and load them, in full or in part, in any other game of yours.
 
 ## Features
 
+- **Templates of your rules**: one press saves every trade rule, blacklist and fire authorisation override of the current game, together with the defaults set for them.
+- **Several templates per game**: every save is a new template with its own date and game time, so an earlier state of the rules stays available.
+- **Autosave**: every chosen number of minutes. A template is written only when the rules have changed since the newest one.
+- **Available in every game**: templates are stored outside the saves, in `uidata.xml`, so a template saved in one game is listed in every other game, new or old.
+- **Compare before loading**: each rule of a template is shown as **New**, **Identical** or **Different** against the rules of the current game, with the details in the mouseover.
+- **Load in full or in part**: tick the rules and the defaults to load; nothing else is touched.
+- **Your choice for a rule the game already has**: **Overwrite**, **Merge** or **Add as a copy**, per rule or for a whole group at once.
+- **Any target rule**: a template rule can go into any rule of the game of the same kind, not only into the one with the same name.
+- **Grouped list**: the templates are listed per game, each game as a row that expands to its templates.
 - A new **Empire Templates** page in the Player Info sidebar, with or without UI Extensions installed.
 
 ## Limitations
 
-- Work in progress: the page is empty for now.
+- A game holds a limited number of manually saved templates, 5 by default and 10 at most. When the limit is reached, saving is blocked until one of them is deleted.
+- Only the newest autosaves of a game are kept: 1, 5 or 10. Manually saved templates are never removed by an autosave.
+- A template holds trade rules, blacklists, fire authorisation overrides and their defaults only. The other Player Info settings are not saved.
+- A faction or a sector that the game does not have is left out of a loaded rule; a message says how many were left out.
+- Loading never removes a rule from the game.
+- Templates are stored in `uidata.xml`, the file of the game's UI settings in the user's X4 folder, not in a save.
 
 ## Requirements
 
@@ -26,9 +40,14 @@ Save the player's trade rules, blacklists and fire authorisation overrides as a 
   - Available on Steam: [Lua Log API](https://steamcommunity.com/sharedfiles/filedetails/?id=3823580916)
   - Available on Nexus Mods: [Lua Log API](https://www.nexusmods.com/x4foundations/mods/2473)
 
+Optional:
+
+- [UI Extensions and HUD](https://www.nexusmods.com/x4foundations/mods/552) by [kuertee](https://www.nexusmods.com/profile/kuertee?gameId=2659). The extension works with it and without it; only the place of the sidebar entry differs.
+
 ## Installation
 
-Not published yet.
+You can download the latest version via Steam client - [Empire Templates](https://steamcommunity.com/sharedfiles/filedetails/?id=3857457118)
+Or you can do it via the Nexus Mods - [Empire Templates](https://www.nexusmods.com/x4foundations/mods/2674)
 
 ## Save state
 
@@ -36,12 +55,119 @@ Not published yet.
 
 ## Usage
 
-Open the Player Info menu and pick **Empire Templates** in its left sidebar.
+Open the **Player Info** menu and pick **Empire Templates** in its left sidebar:
+
+- **With UI Extensions** - the entry sits right under **Global Orders**.
+- **Without UI Extensions** - the entry is the last one of the sidebar.
+
+The page has two parts: the list of templates on the left, the content of the selected template on the right.
+
+![The Empire Templates page: the templates grouped per game on the left, the selected template compared with the current game on the right](docs/images/page.png)
+
+The list is grouped per game. A game row shows the game start and the pilot name, for example **Emergence - Nobu Johansen**, and the number of its templates; the button at its left expands and collapses it. The current game is marked **(this game)**, listed first and expanded from the start. Each template under a game shows the date and time it was saved and the game time of that moment, the newest first.
+
+![The list of templates: two games, each with manually saved templates and autosaves](docs/images/list.png)
+
+In the example the current game and an Emergence game hold four templates each: two saved manually and two autosaves. The Save button is blocked, because the rules have not changed since the latest manually saved template.
+
+### Saving a template
+
+1. Open the page in the game whose rules you want to keep.
+2. Press **Save the rules of this game**.
+
+What you get:
+
+- **A new template** - every press adds one to the current game; nothing is replaced.
+- **Its mark** - the date and time of the save and the game time of that moment.
+- **No changes, no save** - while the rules are the same as in the latest manually saved template of the game, the button is blocked and a line under it says so.
+- **The limit** - when the game has as many manually saved templates as the **Manually saved templates per game** option allows, the button is blocked and a line under it says so. Delete a template of the game to save again.
+
+![The Save button blocked at the limit of manually saved templates](docs/images/save_limit.png)
+
+In the example the limit is set to 2: the rules have changed, but the game already holds two manually saved templates, so the button is blocked. Its two autosaves are not counted.
+
+### Autosave
+
+Autosave is off until the **Save every** option is set, and it is set per game. The rules are then checked each time that many minutes of game time have passed.
+
+A check compares the rules of the game with its newest template, saved manually or automatically. Nothing is written when they hold the same; otherwise a new template is saved and marked **(autosave)** in the list. When a game has more autosaves than the **Autosaves kept per game** option allows, the oldest ones are removed. Manually saved templates are not counted and are never removed.
+
+### Loading a template
+
+1. Open the page in another game, expand the game the template comes from and select the template. The line under its name says when it was saved, in real time and in game time.
+2. Read the list on the right: every rule of the template, grouped as trade rules, blacklists and fire authorisation overrides.
+3. Tick what to load. Rules that are **New** or **Different** are ticked from the start; the tick of a group title switches the whole group.
+4. For each **Different** rule choose under **On load** what happens to the rule of the game.
+5. Press **Load the ticked items into this game**. The button shows how many items are ticked, and the confirmation counts the rules created, overwritten and merged and the defaults set.
+
+The columns of a rule row:
+
+- **Rule in the template** - the name of the rule. The mouseover lists what the rule holds.
+- **Rule of this game** - where the template rule goes: **Create a new rule**, or any rule of the same kind this game already has. Rules with the same name are paired from the start.
+- **Compared** - **New**: the game has no such rule; **Identical**: the two rules hold the same; **Different**: the mouseover lists what only the template holds and what only this game holds.
+- **On load** - what the load does with the row: **Create**, **Nothing to load**, **Skip** for an unticked row, or your choice for a **Different** rule.
+
+![A template of another game compared with the current one, with the mouseover of a Different rule](docs/images/compare.png)
+
+In the example a template of the Emergence game is opened in another game:
+
+- **Trade Rule: Internal Only** is **Identical** and already the default for station supply: nothing to load.
+- **Trade Rule: Allies Only** is **Different**: the mouseover lists the factions only the template holds and the factions only this game holds.
+- **Trade Rule: No Pirates** is **New**: the load creates it.
+- **Default for Station Trades** is held by another rule in this game: the load sets it for **Trade Rule: Allies Only**.
+
+The choices for a **Different** rule:
+
+- **Overwrite** - the rule of this game takes the content of the template rule and keeps its own name. Everything that uses the rule follows.
+- **Merge** - the rule of this game keeps its content and gets the entries of the template rule it lacks. The entries are listed under the rule as lines like **Add faction: ...** or **Add sector: ...**, each with its own tick.
+- **Add as a copy** - the rule of this game stays untouched. The template rule is created next to it, with **(template)** added to its name.
+
+When two or more rules of a group are **Different**, the group title offers one choice for all of them.
+
+![Merge with its entries, Overwrite and Add as a copy chosen for three rules, and the confirmation of the load](docs/images/load.png)
+
+In the example **Trade Rule: Allies Only** is merged and gets three factions, **Blacklist Trade: Min only** is overwritten, **Fire Override: Spare Civilians** is added as a copy, and the confirmation sums the load up.
+
+### Defaults
+
+A rule that was a default in the saved game, for example the default trade rule for station trades, carries that default in the template. It is shown under the rule:
+
+- **Default for ...** - which default it is.
+- **Now: ...** - the rule that holds this default in the current game, or **Now: not set**.
+- **Set as default**, **Already the default** or **Skip** - what the load does; each default has its own tick.
+
+Defaults are set after all the rules are loaded, and only for a rule that is in the game by then.
+
+### Deleting a template
+
+1. Select the template on the left. A game row is not a template: expand it and select one of its templates.
+2. Press **Delete the selected template** and confirm.
+
+The rules of the current game stay as they are.
+
+## Options
+
+An options page is available via the `Extension Options` menu:
+
+- **Manually saved templates per game** - from 1 to 10, 5 by default. Saving is blocked when a game has that many.
+- **Save every** - minutes of game time between two autosave checks, from 0 to 180 in steps of 10. 0, the default, switches it off.
+- **Autosaves kept per game** - 1, 5 or 10; 5 by default.
+- **Debug Level** - the detail of the extension's log.
+
+The options are kept in the save, so each game has its own.
+
+![The options page, with the mouseover of the Save every option](docs/images/options.png)
 
 ## Credits
 
 - Author: Chem O`Dun, on [Nexus Mods](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659) and [Steam Workshop](https://steamcommunity.com/id/chemodun/myworkshopfiles/?appid=392160)
 - *"X4: Foundations"* is a trademark of [Egosoft](https://www.egosoft.com).
+
+## Acknowledgements
+
+- [EGOSOFT](https://www.egosoft.com) - for the X series.
+- [kuertee](https://www.nexusmods.com/profile/kuertee?gameId=2659) - for the UI Extensions callbacks the sidebar entry uses.
+- [SirNukes](https://next.nexusmods.com/profile/sirnukes?gameId=2659) - for the Mod Support APIs that power the UI hooks.
 
 ## Changelog
 

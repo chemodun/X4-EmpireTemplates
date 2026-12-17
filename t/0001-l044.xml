@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Save the rules of this game</t>
-      <t id="101">This game already has a template, saved %s. Replace it with the rules as they are now?</t>
+      <t id="101">This game already has %s manually saved templates, the limit set in the Extension Options. Delete one to save a new one.</t>
       <t id="102">Delete the template "%s"? The rules of this game stay as they are.</t>
       <t id="103">Load into this game: %s?</t>
       <t id="104">Load the ticked items into this game: %s</t>
@@ -21,7 +21,8 @@
 
       <!-- Page: titles and columns (110-119) -->
       <t id="110">Templates</t>
-      <t id="111">Saved %s, at game time %s.</t>
+      <t id="111">Saved %s \(%s\), at game time %s.</t>
+      <t id="112">autosave</t>
       <t id="113">Compared</t>
       <t id="114">On load</t>
       <t id="115">Default for %s</t>
@@ -41,7 +42,7 @@
       <t id="127">Merge</t>
       <t id="128">Create a new rule</t>
       <t id="129">For all: %s</t>
-      <t id="130">A template holds the trade rules, blacklists and fire authorisation overrides of one game, with their defaults. Save it here, then load it in any other game of yours, in full or in part.</t>
+      <t id="130">A template holds the trade rules, blacklists and fire authorisation overrides of one game, with their defaults, as they were at one moment. Save it here, then load it in any game of yours, in full or in part.</t>
       <t id="131">Tick what to load. Each rule of the template becomes a new rule, or goes into a rule this game already has: choose it under "Rule of this game". Point at a rule name or at "Different" to see the details.</t>
       <t id="132">Create</t>
       <t id="133">Nothing to load</t>
@@ -50,6 +51,7 @@
       <t id="136">Now: not set</t>
       <t id="137">The new rule gets the name "%s".</t>
       <t id="138">Skip</t>
+      <t id="139">The rules are the same as in the latest manually saved template of this game. Nothing new to save.</t>
 
       <!-- Page: merge entries (140-149) -->
       <t id="140">Add faction: %s</t>
@@ -76,6 +78,17 @@
       <t id="1003">Saved: %s trade rules, %s blacklists, %s fire authorisation overrides, %s defaults.</t>
       <t id="1004">%s factions or sectors unknown in this game were left out.</t>
       <t id="1005">Every rule and default of this template is already in this game. Nothing to load.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Templates</t>
+      <t id="90110">Manually saved templates per game</t>
+      <t id="90111">When a game has this many manually saved templates, saving is blocked until one of them is deleted.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Autosave</t>
+      <t id="90220">Save every</t>
+      <t id="90221">Minutes of game time between two checks; 0 switches it off. An autosave is made only when the rules differ from the newest template of the game.</t>
+      <t id="90230">Autosaves kept per game</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Debug</t>

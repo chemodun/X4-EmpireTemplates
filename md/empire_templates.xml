@@ -23,6 +23,9 @@
       <actions>
         <set_value name="$cfg" exact="table[
           $debugLevel = 'none',
+          $manualLimit = 5,
+          $autosaveInterval = 0,
+          $autosaveKeep = 5,
         ]" />
         <do_if value="@player.entity.$EmpireTemplatesConfig == null">
           <set_value name="player.entity.$EmpireTemplatesConfig" exact="$cfg" />
@@ -38,10 +41,15 @@
       </actions>
     </library>
 
-    <cue name="Init" version="1">
+    <!-- the galaxy's debug name holds its ID code, the only readable value that is one per playthrough; Lua has no access to it -->
+    <cue name="Init" version="2">
       <actions>
         <include_actions ref="Ensure_Config" />
+        <set_value name="player.entity.$EmpireTemplatesGalaxy" exact="player.galaxy.debugname" />
       </actions>
+      <patch sinceversion="2">
+        <set_value name="player.entity.$EmpireTemplatesGalaxy" exact="player.galaxy.debugname" />
+      </patch>
       <cues>
         <cue name="Register_Menu" instantiate="true" version="1">
           <conditions>
@@ -58,13 +66,80 @@
           </actions>
         </cue>
 
-        <cue name="Options_Menu" instantiate="true" version="1">
+        <!-- the interval counts in game time from the last check, which is kept in the save -->
+        <cue name="Autosave_Tick" instantiate="true" checkinterval="60s" version="1">
+          <conditions>
+            <check_value value="@player.entity.$EmpireTemplatesConfig.$autosaveInterval gt 0
+              and player.age ge @player.entity.$EmpireTemplatesAutosaveAt + player.entity.$EmpireTemplatesConfig.$autosaveInterval * 60" />
+          </conditions>
+          <actions>
+            <set_value name="player.entity.$EmpireTemplatesAutosaveAt" exact="player.age" />
+            <raise_lua_event name="'EmpireTemplates.Autosave'" param="'interval'" />
+            <include_actions ref="ReadDebugChances" />
+            <debug_text text="'EmpireTemplates: autosave check after %s min'.[player.entity.$EmpireTemplatesConfig.$autosaveInterval]" chance="$traceChance" />
+            <include_actions ref="ClearDebugChances" />
+          </actions>
+        </cue>
+
+        <cue name="Options_Menu" instantiate="true" version="3">
           <conditions>
             <event_cue_signalled />
           </conditions>
           <actions>
             <include_actions ref="Ensure_Config" />
             <set_value name="$cfg" exact="player.entity.$EmpireTemplatesConfig" />
+
+            <run_actions ref="md.Options_Helper.Add_Title_Row">
+              <param name="title" value="{1972092454, 90100}" />
+            </run_actions>
+            <run_actions ref="md.Options_Helper.Add_Slider">
+              <param name="id" value="'manualLimit'" />
+              <param name="text" value="{1972092454, 90110}" />
+              <param name="min" value="1" />
+              <param name="max" value="10" />
+              <param name="step" value="1" />
+              <param name="textColSpan" value="6" />
+              <param name="colSpan" value="6" />
+              <param name="data" value="$cfg" />
+              <param name="handle" value="Handle_Slider_Changed" />
+              <param name="mouseOverText" value="{1972092454, 90111}" />
+            </run_actions>
+
+            <run_actions ref="md.Options_Helper.Add_Title_Row">
+              <param name="title" value="{1972092454, 90200}" />
+            </run_actions>
+            <run_actions ref="md.Options_Helper.Add_Slider">
+              <param name="id" value="'autosaveInterval'" />
+              <param name="text" value="{1972092454, 90220}" />
+              <param name="min" value="0" />
+              <param name="max" value="180" />
+              <param name="step" value="10" />
+              <param name="suffix" value="' %s'.[{1001, 103}]" />
+              <param name="textColSpan" value="6" />
+              <param name="colSpan" value="6" />
+              <param name="data" value="$cfg" />
+              <param name="handle" value="Handle_Slider_Changed" />
+              <param name="mouseOverText" value="{1972092454, 90221}" />
+            </run_actions>
+            <set_value name="$keepOptions" exact="[
+              table[$text = '1', $value = 1],
+              table[$text = '5', $value = 5],
+              table[$text = '10', $value = 10]
+            ]" />
+            <set_value name="$keepCurrentIndex" exact="[1, 5, 10].indexof.{@$cfg.$autosaveKeep}" />
+            <do_if value="$keepCurrentIndex == 0">
+              <set_value name="$keepCurrentIndex" exact="2" />
+            </do_if>
+            <run_actions ref="md.Options_Helper.Add_Dropdown">
+              <param name="id" value="'autosaveKeep'" />
+              <param name="options" value="$keepOptions" />
+              <param name="currentIndex" value="$keepCurrentIndex" />
+              <param name="col" value="1" />
+              <param name="textColSpan" value="6" />
+              <param name="text" value="{1972092454, 90230}" />
+              <param name="dropdownColSpan" value="6" />
+              <param name="handle" value="Handle_Dropdown_Changed" />
+            </run_actions>
 
             <run_actions ref="md.Options_Helper.Add_Title_Row">
               <param name="title" value="{1972092454, 90900}" />
@@ -90,6 +165,8 @@
               <param name="handle" value="Handle_Dropdown_Changed" />
             </run_actions>
 
+            <remove_value name="$keepOptions" />
+            <remove_value name="$keepCurrentIndex" />
             <remove_value name="$debugLevelOptions" />
             <remove_value name="$debugLevelIndexes" />
             <remove_value name="$debugLevelCurrentIndex" />
@@ -108,6 +185,25 @@
             <raise_lua_event name="'EmpireTemplates.ConfigChanged'" />
             <include_actions ref="ReadDebugChances" />
             <debug_text text="'EmpireTemplates: Options: %s set to %s'.[event.param.$echo.$valueId, @event.param.$option.$value]" chance="$debugChance" />
+            <include_actions ref="ClearDebugChances" />
+          </actions>
+        </cue>
+
+        <cue name="Handle_Slider_Changed" instantiate="true" version="1">
+          <conditions>
+            <event_cue_signalled />
+          </conditions>
+          <actions>
+            <!-- a switched-on interval counts from now, a changed one from the last check -->
+            <do_if value="event.param.$echo.$valueId == '$autosaveInterval' and @player.entity.$EmpireTemplatesConfig.$autosaveInterval == 0">
+              <set_value name="player.entity.$EmpireTemplatesAutosaveAt" exact="player.age" />
+            </do_if>
+            <set_value name="$resultTable" exact="player.entity.$EmpireTemplatesConfig" />
+            <include_actions ref="md.Options_Helper.Process_Slider_Changed" />
+            <remove_value name="$resultTable" />
+            <raise_lua_event name="'EmpireTemplates.ConfigChanged'" />
+            <include_actions ref="ReadDebugChances" />
+            <debug_text text="'EmpireTemplates: Options: %s set to %s'.[event.param.$echo.$valueId, @event.param.$value]" chance="$debugChance" />
             <include_actions ref="ClearDebugChances" />
           </actions>
         </cue>

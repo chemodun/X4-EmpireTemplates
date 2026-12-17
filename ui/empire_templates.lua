@@ -19,14 +19,17 @@ local et = {
   textPage = 1972092454,
   icon = "menu_save",
   configBlackboard = "$EmpireTemplatesConfig",
-  gameIdBlackboard = "$EmpireTemplatesGameId",
+  gameIdBlackboard = "$EmpireTemplatesGalaxy",
   storeVersion = 1,
   debugLevel = "none",
+  autosaveKeep = 5,
+  manualLimit = 5,
   -- page state, kept across the page's own refreshes
   selected = nil,
   preview = nil,
   confirm = nil,
   message = nil,
+  expanded = {},
   focus = "left",
   tables = {},
   rows = {},
@@ -55,25 +58,23 @@ function et.PlayerId()
   return ConvertStringTo64Bit(tostring(C.GetPlayerID()))
 end
 
-function et.ReadDebugLevel()
+function et.ReadConfig()
   local pid = et.PlayerId()
   local cfg = pid ~= 0 and GetNPCBlackboard(pid, et.configBlackboard) or nil
-  et.debugLevel = type(cfg) == "table" and tostring(cfg.debugLevel or "none") or "none"
+  cfg = type(cfg) == "table" and cfg or {}
+  et.debugLevel = tostring(cfg.debugLevel or "none")
+  et.autosaveKeep = tonumber(cfg.autosaveKeep) or 5
+  et.manualLimit = tonumber(cfg.manualLimit) or 5
 end
 
--- the engine has no playthrough id: ours lives on the player and so travels with the saves of this game
-function et.GameId(create)
-  local pid = et.PlayerId()
-  local id = GetNPCBlackboard(pid, et.gameIdBlackboard)
-  if type(id) == "string" and id ~= "" then
-    return id
+-- the galaxy's debug name as MD stored it, without the object pointer: "macro (ABC-123)", one per playthrough
+function et.GameId()
+  local name = GetNPCBlackboard(et.PlayerId(), et.gameIdBlackboard)
+  if type(name) ~= "string" then
+    return nil
   end
-  if create then
-    id = string.format("g%d_%04d", tonumber(C.GetCurrentUTCDataTime()), math.random(0, 9999))
-    SetNPCBlackboard(pid, et.gameIdBlackboard, id)
-    et.Debug("game id %s created", id)
-    return id
-  end
+  name = name:gsub("%s*%[[^%]]*%]%s*$", "")
+  return name ~= "" and name or nil
 end
 
 function et.Text(id)
@@ -345,9 +346,9 @@ local function deepCopy(value)
   return result
 end
 
-function et.SaveCurrent()
+-- the rules of this game as a set
+function et.Capture()
   local game = et.ReadGame()
-  local gameId = et.GameId(true)
   local set = {
     gamestart = ffi.string(C.GetGameStartName()),
     gamestartName = ffi.string(C.GetGameStartUIName()),
@@ -371,16 +372,166 @@ function et.SaveCurrent()
     end
     table.insert(counts, #set[kind.field])
   end
-  et.Store().sets[gameId] = set
-  C.SaveUIUserData()
-  et.message = { side = "left", text = string.format(et.Text(1003), counts[1], counts[2], counts[3], defaults) }
-  et.Debug("saved %s as %s: %d trade rules, %d blacklists, %d fight rules, %d defaults", set.gamestartName .. " - " .. set.pilot, gameId, counts[1], counts[2], counts[3], defaults)
+  return set, counts, defaults
 end
 
-function et.DeleteSet(gameId)
-  et.Store().sets[gameId] = nil
+-- the stored sets of one game, newest first
+function et.GameSets(gameId)
+  local list = {}
+  for key, stored in pairs(et.Store().sets) do
+    if type(stored) == "table" then
+      local set = et.SetHeader(tostring(key), stored)
+      if set.gameId == gameId then
+        table.insert(list, set)
+      end
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.savedAt ~= b.savedAt then
+      return a.savedAt > b.savedAt
+    end
+    return a.key > b.key
+  end)
+  return list
+end
+
+-- an autosave never removes a manual set: only the oldest autosaves go
+function et.AddSet(gameId, set, auto)
+  local sets = et.Store().sets
+  local key, n = gameId .. " @ " .. set.savedAt, 1
+  while sets[key] do
+    n = n + 1
+    key = gameId .. " @ " .. set.savedAt .. "." .. n
+  end
+  set.gameId = gameId
+  set.auto = auto or nil
+  sets[key] = set
+  if auto then
+    local kept = 0
+    for _, old in ipairs(et.GameSets(gameId)) do
+      if old.auto then
+        kept = kept + 1
+        if kept > et.autosaveKeep then
+          sets[old.key] = nil
+          et.Debug("autosave %s removed, %d are kept", old.key, et.autosaveKeep)
+        end
+      end
+    end
+  end
   C.SaveUIUserData()
-  et.Debug("deleted %s", gameId)
+  return key
+end
+
+-- why a manual save is refused: "same" as the latest manual set, or "limit" reached; nil when it is allowed
+function et.SaveBlock(gameId, set)
+  local count, latest = 0, nil
+  for _, stored in ipairs(et.GameSets(gameId)) do
+    if not stored.auto then
+      count = count + 1
+      latest = latest or stored
+    end
+  end
+  if latest and et.SameAsStored(set or et.Capture(), latest.key) then
+    return "same"
+  end
+  return count >= et.manualLimit and "limit" or nil
+end
+
+-- nil when the save is refused
+function et.SaveManual()
+  local gameId = et.GameId()
+  if not gameId then
+    et.Error("no galaxy name on the player blackboard, nothing saved")
+    return nil
+  end
+  local set, counts, defaults = et.Capture()
+  if et.SaveBlock(gameId, set) then
+    return nil
+  end
+  local key = et.AddSet(gameId, set, false)
+  et.message = { side = "left", text = string.format(et.Text(1003), counts[1], counts[2], counts[3], defaults) }
+  et.Debug("saved %s as %s: %d trade rules, %d blacklists, %d fight rules, %d defaults", set.gamestartName .. " - " .. set.pilot, key, counts[1], counts[2], counts[3], defaults)
+  return key
+end
+
+local function sameKeys(a, b)
+  for key in pairs(a) do
+    if not b[key] then
+      return false
+    end
+  end
+  for key in pairs(b) do
+    if not a[key] then
+      return false
+    end
+  end
+  return true
+end
+
+-- the same rules with the same content and defaults, whatever their order
+function et.SameContent(a, b)
+  for _, kind in ipairs(et.kinds) do
+    local rules, others = a[kind.field], b[kind.field]
+    if #rules ~= #others then
+      return false
+    end
+    local matches = et.Match(kind.key, rules, others)
+    for i, rule in ipairs(rules) do
+      local other = matches[i]
+      if not (other and et.SameRule(kind.key, rule, other) and sameKeys(rule.defaults, other.defaults)) then
+        return false
+      end
+    end
+  end
+  return true
+end
+
+-- a captured set against a stored one
+function et.SameAsStored(set, key)
+  local current = {}
+  for _, kind in ipairs(et.kinds) do
+    current[kind.field] = {}
+    for _, rule in ipairs(set[kind.field] --[[@as table[] ]]) do
+      table.insert(current[kind.field], et.NormalizeRule(kind.key, rule))
+    end
+  end
+  return et.SameContent(et.GetSet(key), current)
+end
+
+-- saves only what differs from the newest set of this game, manual or automatic
+function et.Autosave(reason)
+  local gameId = et.GameId()
+  if not gameId then
+    et.Debug("autosave (%s): no galaxy name on the player blackboard yet", reason)
+    return
+  end
+  local set, counts, defaults = et.Capture()
+  local newest = et.GameSets(gameId)[1]
+  if newest then
+    if et.SameAsStored(set, newest.key) then
+      et.Trace("autosave (%s): nothing changed since %s", reason, newest.key)
+      return
+    end
+  elseif counts[1] + counts[2] + counts[3] == 0 then
+    et.Trace("autosave (%s): no rules and no template, nothing to save", reason)
+    return
+  end
+  local key = et.AddSet(gameId, set, true)
+  et.Debug("autosave (%s): saved %s: %d trade rules, %d blacklists, %d fight rules, %d defaults", reason, key, counts[1], counts[2], counts[3], defaults)
+  local menu = Helper.getMenu("PlayerInfoMenu")
+  if menu and menu.shown and menu.mode == et.mode and not et.confirm then
+    et.Refresh(menu)
+  end
+end
+
+function et.OnAutosaveEvent(_, reason)
+  et.Autosave(tostring(reason))
+end
+
+function et.DeleteSet(key)
+  et.Store().sets[key] = nil
+  C.SaveUIUserData()
+  et.Debug("deleted %s", key)
 end
 
 -- uidata.xml returns numeric-looking strings as numbers and may return flags as numbers or strings
@@ -434,9 +585,12 @@ function et.NormalizeRule(kind, stored)
   return rule
 end
 
-function et.SetHeader(gameId, stored)
+-- a set saved before the keys carried a time has its game id as its key
+function et.SetHeader(key, stored)
   local set = {
-    gameId = gameId,
+    key = key,
+    gameId = tostring(stored.gameId or key),
+    auto = flag(stored.auto),
     gamestartName = tostring(stored.gamestartName or ""),
     pilot = tostring(stored.pilot or ""),
     savedAt = tonumber(stored.savedAt) or 0,
@@ -446,12 +600,12 @@ function et.SetHeader(gameId, stored)
   return set
 end
 
-function et.GetSet(gameId)
-  local stored = et.Store().sets[gameId]
+function et.GetSet(key)
+  local stored = et.Store().sets[key]
   if type(stored) ~= "table" then
     return nil
   end
-  local set = et.SetHeader(gameId, stored)
+  local set = et.SetHeader(key, stored)
   for _, kind in ipairs(et.kinds) do
     set[kind.field] = {}
     for _, rule in ipairs(type(stored[kind.field]) == "table" and stored[kind.field] or {}) do
@@ -465,11 +619,11 @@ end
 
 -- this game first, then the newest
 function et.SetList()
-  local current = et.GameId(false)
+  local current = et.GameId()
   local list = {}
-  for gameId, stored in pairs(et.Store().sets) do
+  for key, stored in pairs(et.Store().sets) do
     if type(stored) == "table" then
-      local set = et.SetHeader(tostring(gameId), stored)
+      local set = et.SetHeader(tostring(key), stored)
       set.isCurrent = set.gameId == current
       table.insert(list, set)
     end
@@ -481,6 +635,26 @@ function et.SetList()
     return a.savedAt > b.savedAt
   end)
   return list
+end
+
+-- "(this game, autosave)" after the name, as far as it applies
+function et.DisplayName(set)
+  local marks = {}
+  if set.gameId == et.GameId() then
+    table.insert(marks, et.Text(124))
+  end
+  if set.auto then
+    table.insert(marks, et.Text(112))
+  end
+  return #marks > 0 and (set.name .. " (" .. table.concat(marks, ", ") .. ")") or set.name
+end
+
+function et.GameTimeText(seconds)
+  return ConvertTimeString(seconds, "%d" .. ReadText(1001, 104) .. " %H" .. ReadText(1001, 102) .. " %M" .. ReadText(1001, 103))
+end
+
+function et.DateText(utc)
+  return GetDate("%Y-%m-%d %H:%M", utc)
 end
 
 -- *** Comparing a template with this game ***
@@ -938,7 +1112,7 @@ function et.Load(preview)
       end
     end
   end
-  et.Debug("loaded %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d entries left out", preview.set.gameId, n.created, n.updated, n.merged, n.copied, n.defaults, ctx.dropped)
+  et.Debug("loaded %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d entries left out", preview.set.key, n.created, n.updated, n.merged, n.copied, n.defaults, ctx.dropped)
   local message = string.format(et.Text(1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults }))
   if ctx.dropped > 0 then
     message = message .. " " .. string.format(et.Text(1004), ctx.dropped)
@@ -985,71 +1159,92 @@ local function addConfirm(ftable, text, onConfirm, onCancel, fixed)
 end
 
 function et.OnSave(menu)
-  local gameId = et.GameId(false)
-  local stored = gameId and et.Store().sets[gameId]
   et.message = nil
-  if type(stored) == "table" then
-    et.confirm = { kind = "save", when = Helper.getPassedUTCTime(tonumber(stored.savedAt) or 0) }
-  else
-    et.SaveCurrent()
-    et.selected = et.selected or et.GameId(false)
+  local key = et.SaveManual()
+  if key then
+    et.expanded[et.GameId()] = true
+    et.selected = et.selected or key
     et.preview = et.BuildPreview(et.selected)
   end
   et.Refresh(menu, "left")
 end
 
--- left: what a template is, Save, the templates, Delete for the selected one
+-- left: what a template is, Save, the templates grouped per game, Delete for the selected one
 function et.CreateList(menu, frame, x, y, width)
-  local ftable = frame:addTable(2, { tabOrder = 1, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "left" })
+  local ftable = frame:addTable(4, { tabOrder = 1, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "left" })
+  -- the two halves of a confirm row stay equal: columns 1-2 and 3-4
+  ftable:setColWidth(1, Helper.standardTextHeight)
+  ftable:setColWidthPercent(3, 25)
+  ftable:setColWidthPercent(4, 25)
   local row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(2):createText(et.Text(110), Helper.headerRowCenteredProperties)
+  row[1]:setColSpan(4):createText(et.Text(110), Helper.headerRowCenteredProperties)
   row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(2):createText(et.Text(130), { wordwrap = true, color = Color["text_inactive"] })
+  row[1]:setColSpan(4):createText(et.Text(130), { wordwrap = true, color = Color["text_inactive"] })
 
   local function cancel()
     et.confirm = nil
     et.Refresh(menu, "left")
   end
-  if et.confirm and et.confirm.kind == "save" then
-    addConfirm(ftable, string.format(et.Text(101), et.confirm.when), function()
-      et.confirm = nil
-      et.SaveCurrent()
-      et.preview = et.BuildPreview(et.selected)
-      et.Refresh(menu, "left")
-    end, cancel, true)
-  else
-    row = ftable:addRow(true, { fixed = true })
-    row[1]:setColSpan(2):createButton({}):setText(et.Text(100), { halign = "center" })
-    row[1].handlers.onClick = function() return et.OnSave(menu) end
-  end
-  if et.message and et.message.side == "left" then
+  local gameId = et.GameId()
+  local blocked = gameId ~= nil and et.SaveBlock(gameId) or nil
+  row = ftable:addRow(true, { fixed = true })
+  row[1]:setColSpan(4):createButton({ active = blocked == nil }):setText(et.Text(100), { halign = "center" })
+  row[1].handlers.onClick = function() return et.OnSave(menu) end
+  local saved = et.message and et.message.side == "left"
+  if blocked == "limit" then
     row = ftable:addRow(false, { fixed = true })
-    row[1]:setColSpan(2):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
+    row[1]:setColSpan(4):createText(string.format(et.Text(101), et.manualLimit), { wordwrap = true, color = Color["text_warning"] })
+  elseif blocked == "same" and not saved then
+    row = ftable:addRow(false, { fixed = true })
+    row[1]:setColSpan(4):createText(et.Text(139), { wordwrap = true, color = Color["text_inactive"] })
+  end
+  if saved then
+    row = ftable:addRow(false, { fixed = true })
+    row[1]:setColSpan(4):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
   end
 
   local sets, selectedName = et.SetList(), nil
   if #sets == 0 then
     row = ftable:addRow(false, {})
-    row[1]:setColSpan(2):createText(et.Text(1000), { wordwrap = true })
+    row[1]:setColSpan(4):createText(et.Text(1000), { wordwrap = true })
   end
+  local shown = {}
   for _, set in ipairs(sets) do
-    row = ftable:addRow(true, {})
-    local name = set.isCurrent and (set.name .. " (" .. et.Text(124) .. ")") or set.name
-    local isSelected = set.gameId == et.selected
-    selectedName = isSelected and set.name or selectedName
-    row[1]:setColSpan(2):createButton({ bgColor = isSelected and Color["row_background_selected"] or Color["button_background_default"], mouseOverText = set.name }):setText(name):setText2(Helper.getPassedUTCTime(set.savedAt), { halign = "right" })
-    row[1].handlers.onClick = function()
-      et.selected = set.gameId
-      et.confirm = nil
-      et.message = nil
-      et.preview = et.BuildPreview(set.gameId)
-      et.Refresh(menu, "left")
+    local group = set.gameId
+    if not shown[group] then
+      shown[group] = true
+      local count = 0
+      for _, other in ipairs(sets) do
+        count = count + (other.gameId == group and 1 or 0)
+      end
+      row = ftable:addRow(true, { bgColor = Color["row_title_background"] })
+      row[1]:createButton({}):setText(et.expanded[group] and "-" or "+", { halign = "center" })
+      row[1].handlers.onClick = function()
+        et.expanded[group] = not et.expanded[group] or nil
+        et.Refresh(menu, "left")
+      end
+      row[2]:setColSpan(2):createText(set.isCurrent and (set.name .. " (" .. et.Text(124) .. ")") or set.name)
+      row[4]:createText(tostring(count), { halign = "right" })
+    end
+    local isSelected = set.key == et.selected
+    local stamp = et.DateText(set.savedAt) .. (set.auto and ("  (" .. et.Text(112) .. ")") or "")
+    selectedName = isSelected and (et.DisplayName(set) .. ", " .. et.DateText(set.savedAt)) or selectedName
+    if et.expanded[group] then
+      row = ftable:addRow(true, {})
+      row[2]:setColSpan(3):createButton({ bgColor = isSelected and Color["row_background_selected"] or Color["button_background_default"], mouseOverText = et.DisplayName(set) }):setText(stamp):setText2(et.GameTimeText(set.gameTime), { halign = "right" })
+      row[2].handlers.onClick = function()
+        et.selected = set.key
+        et.confirm = nil
+        et.message = nil
+        et.preview = et.BuildPreview(set.key)
+        et.Refresh(menu, "left")
+      end
     end
   end
 
   if selectedName then
     row = ftable:addRow(false, {})
-    row[1]:setColSpan(2):createText("")
+    row[1]:setColSpan(4):createText("")
     if et.confirm and et.confirm.kind == "delete" then
       addConfirm(ftable, string.format(et.Text(102), selectedName), function()
         et.confirm = nil
@@ -1059,7 +1254,7 @@ function et.CreateList(menu, frame, x, y, width)
       end, cancel)
     else
       row = ftable:addRow(true, {})
-      row[1]:setColSpan(2):createButton({}):setText(et.Text(105), { halign = "center" })
+      row[1]:setColSpan(4):createButton({}):setText(et.Text(105), { halign = "center" })
       row[1].handlers.onClick = function()
         et.confirm = { kind = "delete" }
         et.message = nil
@@ -1222,10 +1417,7 @@ function et.CreatePreview(menu, frame, x, y, width)
   local preview = et.preview
   local inactive = Color["text_inactive"]
 
-  local title = et.Text(1)
-  if preview then
-    title = (preview.set.gameId == et.GameId(false)) and (preview.set.name .. " (" .. et.Text(124) .. ")") or preview.set.name
-  end
+  local title = preview and et.DisplayName(preview.set) or et.Text(1)
   local row = ftable:addRow(false, { fixed = true })
   row[1]:setColSpan(6):createText(title, Helper.headerRowCenteredProperties)
   if et.message and et.message.side == "right" then
@@ -1242,9 +1434,8 @@ function et.CreatePreview(menu, frame, x, y, width)
   end
 
   local set, plan = preview.set, et.Plan(preview)
-  local gameTime = ConvertTimeString(set.gameTime, "%d" .. ReadText(1001, 104) .. " %H" .. ReadText(1001, 102) .. " %M" .. ReadText(1001, 103))
   row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(6):createText(string.format(et.Text(111), Helper.getPassedUTCTime(set.savedAt), gameTime))
+  row[1]:setColSpan(6):createText(string.format(et.Text(111), et.DateText(set.savedAt), Helper.getPassedUTCTime(set.savedAt), et.GameTimeText(set.gameTime)))
   row = ftable:addRow(false, { fixed = true })
   row[1]:setColSpan(6):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
 
@@ -1289,15 +1480,23 @@ function et.CreatePage(menu, frame)
     if not (et.selected and et.Store().sets[et.selected]) then
       -- another game's template first: this game's own one has nothing to load until the rules change
       local sets = et.SetList()
-      et.selected = sets[1] and sets[1].gameId
+      et.selected = sets[1] and sets[1].key
       for _, set in ipairs(sets) do
         if not set.isCurrent then
-          et.selected = set.gameId
+          et.selected = set.key
           break
         end
       end
     end
     et.preview = et.BuildPreview(et.selected)
+    -- this game's group and the selected template's group start open
+    local gameId = et.GameId()
+    if gameId then
+      et.expanded[gameId] = true
+    end
+    if et.preview then
+      et.expanded[et.preview.set.gameId] = true
+    end
   end
   -- vanilla's own row restore is meant for its pages
   menu.settoprow, menu.setselectedrow = nil, nil
@@ -1414,8 +1613,9 @@ function et.InstallWraps(menu)
 end
 
 local function init()
-  RegisterEvent("EmpireTemplates.ConfigChanged", et.ReadDebugLevel)
-  et.ReadDebugLevel()
+  RegisterEvent("EmpireTemplates.ConfigChanged", et.ReadConfig)
+  RegisterEvent("EmpireTemplates.Autosave", et.OnAutosaveEvent)
+  et.ReadConfig()
 
   local menu = Helper.getMenu("PlayerInfoMenu")
   if not menu then
