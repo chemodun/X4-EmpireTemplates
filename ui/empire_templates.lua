@@ -33,6 +33,7 @@ local et = {
   focus = "left",
   tables = {},
   rows = {},
+  rowKeys = {},
 }
 
 et.kinds = {
@@ -1123,26 +1124,41 @@ end
 -- *** Page ***
 
 -- keeps both tables' scroll and selection and the page state through vanilla's info frame rebuild
-function et.Refresh(menu, focus)
+-- rowKey: the list row to select after the rebuild; a click handler runs before its row becomes the current one
+function et.Refresh(menu, focus, rowKey)
   et.focus = focus or et.focus
   for side, handle in pairs(et.tables) do
     if handle.id then
-      et.rows[side] = { top = GetTopRow(handle.id), selected = Helper.currentTableRow[handle.id] }
+      local selected = Helper.currentTableRow[handle.id]
+      local keys = et.rowKeys[side]
+      et.rows[side] = { top = GetTopRow(handle.id), selected = selected, key = keys and keys[selected] }
     end
+  end
+  if rowKey and et.rows.left then
+    et.rows.left.key = rowKey
   end
   et.keepState = true
   menu.refreshInfoFrame()
   et.keepState = nil
 end
 
-local function restoreRows(ftable, side)
+local function restoreRows(ftable, side, keys)
+  et.rowKeys[side] = keys
   local rows = et.rows[side]
   if rows then
     if rows.top and rows.top <= #ftable.rows then
       ftable:setTopRow(rows.top)
     end
-    if rows.selected and rows.selected <= #ftable.rows then
-      ftable:setSelectedRow(rows.selected)
+    local selected = rows.selected
+    if keys and rows.key then
+      for index, key in pairs(keys) do
+        if key == rows.key then
+          selected = index
+        end
+      end
+    end
+    if selected and selected <= #ftable.rows then
+      ftable:setSelectedRow(selected)
     end
   end
 end
@@ -1181,10 +1197,6 @@ function et.CreateList(menu, frame, x, y, width)
   row = ftable:addRow(false, { fixed = true })
   row[1]:setColSpan(4):createText(et.Text(130), { wordwrap = true, color = Color["text_inactive"] })
 
-  local function cancel()
-    et.confirm = nil
-    et.Refresh(menu, "left")
-  end
   local gameId = et.GameId()
   local blocked = gameId ~= nil and et.SaveBlock(gameId) or nil
   row = ftable:addRow(true, { fixed = true })
@@ -1208,7 +1220,7 @@ function et.CreateList(menu, frame, x, y, width)
     row = ftable:addRow(false, {})
     row[1]:setColSpan(4):createText(et.Text(1000), { wordwrap = true })
   end
-  local shown = {}
+  local shown, keys = {}, {}
   for _, set in ipairs(sets) do
     local group = set.gameId
     if not shown[group] then
@@ -1218,10 +1230,11 @@ function et.CreateList(menu, frame, x, y, width)
         count = count + (other.gameId == group and 1 or 0)
       end
       row = ftable:addRow(true, { bgColor = Color["row_title_background"] })
+      keys[#ftable.rows] = "game:" .. group
       row[1]:createButton({}):setText(et.expanded[group] and "-" or "+", { halign = "center" })
       row[1].handlers.onClick = function()
         et.expanded[group] = not et.expanded[group] or nil
-        et.Refresh(menu, "left")
+        et.Refresh(menu, "left", "game:" .. group)
       end
       row[2]:setColSpan(2):createText(set.isCurrent and (set.name .. " (" .. et.Text(124) .. ")") or set.name)
       row[4]:createText(tostring(count), { halign = "right" })
@@ -1231,13 +1244,14 @@ function et.CreateList(menu, frame, x, y, width)
     selectedName = isSelected and (et.DisplayName(set) .. ", " .. et.DateText(set.savedAt)) or selectedName
     if et.expanded[group] then
       row = ftable:addRow(true, {})
+      keys[#ftable.rows] = "set:" .. set.key
       row[2]:setColSpan(3):createButton({ bgColor = isSelected and Color["row_background_selected"] or Color["button_background_default"], mouseOverText = et.DisplayName(set) }):setText(stamp):setText2(et.GameTimeText(set.gameTime), { halign = "right" })
       row[2].handlers.onClick = function()
         et.selected = set.key
         et.confirm = nil
         et.message = nil
         et.preview = et.BuildPreview(set.key)
-        et.Refresh(menu, "left")
+        et.Refresh(menu, "left", "set:" .. set.key)
       end
     end
   end
@@ -1251,18 +1265,23 @@ function et.CreateList(menu, frame, x, y, width)
         et.DeleteSet(et.selected)
         et.selected, et.preview, et.message = nil, nil, nil
         et.Refresh(menu, "left")
-      end, cancel)
+      end, function()
+        et.confirm = nil
+        et.Refresh(menu, "left", "delete")
+      end)
+      keys[#ftable.rows] = "confirm"
     else
       row = ftable:addRow(true, {})
+      keys[#ftable.rows] = "delete"
       row[1]:setColSpan(4):createButton({}):setText(et.Text(105), { halign = "center" })
       row[1].handlers.onClick = function()
         et.confirm = { kind = "delete" }
         et.message = nil
-        et.Refresh(menu, "left")
+        et.Refresh(menu, "left", "confirm")
       end
     end
   end
-  restoreRows(ftable, "left")
+  restoreRows(ftable, "left", keys)
   return ftable
 end
 

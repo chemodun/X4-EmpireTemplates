@@ -66,9 +66,9 @@ The page has two parts: the list of templates on the left, the content of the se
 
 The list is grouped per game. A game row shows the game start and the pilot name, for example **Emergence - Nobu Johansen**, and the number of its templates; the button at its left expands and collapses it. The current game is marked **(this game)**, listed first and expanded from the start. Each template under a game shows the date and time it was saved and the game time of that moment, the newest first.
 
-![The list of templates: two games, each with manually saved templates and autosaves](docs/images/list.png)
+![The list of templates: three games, each with manually saved templates and autosaves](docs/images/list.png)
 
-In the example the current game and an Emergence game hold four templates each: two saved manually and two autosaves. The Save button is blocked, because the rules have not changed since the latest manually saved template.
+In the example three games hold four templates each: two saved manually and two autosaves. The current game and The Unworthy Entrepreneur game are expanded, the Emergence game is collapsed. The Save button is blocked, because the rules have not changed since the latest manually saved template.
 
 ### Saving a template
 

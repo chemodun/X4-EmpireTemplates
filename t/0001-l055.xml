@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Salva as regras de negociação, as listas negras e as alterações de autorização de ataque do jogador como um modelo e carrega-os, no todo ou em parte, em outro jogo.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Salvar as regras deste jogo</t>
+      <t id="101">Este jogo já tem %s modelos salvos manualmente, o limite definido nas Opções de Extensões. Apague um para salvar um novo.</t>
+      <t id="102">Apagar o modelo "%s"? As regras deste jogo permanecem como estão.</t>
+      <t id="103">Carregar neste jogo: %s?</t>
+      <t id="104">Carregar neste jogo os itens marcados: %s</t>
+      <t id="105">Apagar o modelo selecionado</t>
+      <t id="106">%s criadas</t>
+      <t id="107">%s substituídas</t>
+      <t id="108">%s mescladas</t>
+      <t id="109">%s padrões definidos</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Modelos</t>
+      <t id="111">Salvo %s \(%s\), no tempo de jogo %s.</t>
+      <t id="112">salvamento automático</t>
+      <t id="113">Comparado</t>
+      <t id="114">Ao carregar</t>
+      <t id="115">Padrão para %s</t>
+      <t id="116">Regra deste jogo</t>
+      <t id="117">Regra no modelo</t>
+      <t id="118">Alteração padrão</t>
+      <t id="119">Agora: %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Nova</t>
+      <t id="121">Idêntica</t>
+      <t id="122">Diferente</t>
+      <t id="123">Adicionar como cópia</t>
+      <t id="124">este jogo</t>
+      <t id="125">\(modelo\)</t>
+      <t id="126">Definir para todas...</t>
+      <t id="127">Mesclar</t>
+      <t id="128">Criar uma nova regra</t>
+      <t id="129">Para todas: %s</t>
+      <t id="130">Um modelo guarda as regras de negociação, as listas negras e as alterações de autorização de ataque de um jogo, com os respectivos padrões, como estavam em um dado momento. Salve-o aqui e depois carregue-o em qualquer jogo seu, no todo ou em parte.</t>
+      <t id="131">Marque o que carregar. Cada regra do modelo se torna uma nova regra ou entra em uma regra que este jogo já tem: escolha-a em "Regra deste jogo". Aponte para o nome de uma regra ou para "Diferente" para ver os detalhes.</t>
+      <t id="132">Criar</t>
+      <t id="133">Nada a carregar</t>
+      <t id="134">Definir como padrão</t>
+      <t id="135">Já é o padrão</t>
+      <t id="136">Agora: não definido</t>
+      <t id="137">A nova regra recebe o nome "%s".</t>
+      <t id="138">Ignorar</t>
+      <t id="139">As regras são iguais às do último modelo salvo manualmente deste jogo. Nada de novo a salvar.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Adicionar facção: %s</t>
+      <t id="141">Adicionar setor: %s</t>
+      <t id="142">Definir "%s" como %s</t>
+      <t id="143">Adicionar %s</t>
+      <t id="144">Alterar para %s</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">A regra deste jogo assume o conteúdo da regra do modelo e mantém o próprio nome. Tudo o que usa a regra a acompanha.</t>
+      <t id="151">A regra deste jogo mantém o seu conteúdo e recebe as entradas marcadas da regra do modelo.</t>
+      <t id="152">A regra deste jogo permanece intacta. A regra do modelo é criada ao lado dela.</t>
+      <t id="160">Facções</t>
+      <t id="161">Setores</t>
+      <t id="162">%s apenas no modelo: %s</t>
+      <t id="163">%s apenas neste jogo: %s</t>
+      <t id="164">%s: modelo %s, este jogo %s</t>
+      <t id="166">A regra está vazia.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Nenhum modelo ainda. Pressione "Salvar as regras deste jogo" para criar o primeiro.</t>
+      <t id="1001">Selecione um modelo à esquerda para ver o que ele contém e para carregá-lo.</t>
+      <t id="1002">Carregado: %s.</t>
+      <t id="1003">Salvo: %s regras de negociação, %s listas negras, %s alterações de autorização de ataque, %s padrões.</t>
+      <t id="1004">%s facções ou setores desconhecidos neste jogo foram deixados de fora.</t>
+      <t id="1005">Todas as regras e padrões deste modelo já estão neste jogo. Nada a carregar.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Modelos</t>
+      <t id="90110">Modelos salvos manualmente por jogo</t>
+      <t id="90111">Quando um jogo tem esta quantidade de modelos salvos manualmente, o salvamento é bloqueado até que um deles seja apagado.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Salvar automaticamente</t>
+      <t id="90220">Salvar a cada</t>
+      <t id="90221">Minutos de tempo de jogo entre duas verificações; 0 desativa. Um salvamento automático só é feito quando as regras diferem do modelo mais recente do jogo.</t>
+      <t id="90230">Salvamentos automáticos mantidos por jogo</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Depuração</t>

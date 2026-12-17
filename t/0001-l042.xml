@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Uloží obchodní pravidla, černé listiny a přepsání oprávnění palby hráče jako šablonu a nahraje je, celé nebo částečně, v jiném začátku hry.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Uložit pravidla této hry</t>
+      <t id="101">Tato hra již má %s ručně uložených šablon, což je limit nastavený v Možnostech rozšíření. Smažte jednu, abyste mohli uložit novou.</t>
+      <t id="102">Smazat šablonu "%s"? Pravidla této hry zůstanou beze změny.</t>
+      <t id="103">Nahrát do této hry: %s?</t>
+      <t id="104">Nahrát zaškrtnuté položky do této hry: %s</t>
+      <t id="105">Smazat vybranou šablonu</t>
+      <t id="106">%s vytvořeno</t>
+      <t id="107">%s přepsáno</t>
+      <t id="108">%s sloučeno</t>
+      <t id="109">%s výchozích nastaveno</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Šablony</t>
+      <t id="111">Uloženo %s \(%s\), v herním čase %s.</t>
+      <t id="112">automatické ukládání</t>
+      <t id="113">Porovnáno</t>
+      <t id="114">Při nahrání</t>
+      <t id="115">Výchozí pro %s</t>
+      <t id="116">Pravidlo této hry</t>
+      <t id="117">Pravidlo v šabloně</t>
+      <t id="118">Výchozí přepsání</t>
+      <t id="119">Nyní: %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Nové</t>
+      <t id="121">Shodné</t>
+      <t id="122">Odlišné</t>
+      <t id="123">Přidat jako kopii</t>
+      <t id="124">tato hra</t>
+      <t id="125">\(šablona\)</t>
+      <t id="126">Nastavit pro všechny...</t>
+      <t id="127">Sloučit</t>
+      <t id="128">Vytvořit nové pravidlo</t>
+      <t id="129">Pro všechny: %s</t>
+      <t id="130">Šablona obsahuje obchodní pravidla, černé listiny a přepsání oprávnění palby jedné hry, včetně jejich výchozích hodnot, tak jak byly v jednom okamžiku. Uložte ji zde a pak ji nahrajte do libovolné své hry, celou nebo jen část.</t>
+      <t id="131">Zaškrtněte, co nahrát. Každé pravidlo šablony se stane novým pravidlem, nebo se vloží do pravidla, které tato hra už má: vyberte jej ve sloupci "Pravidlo této hry". Najeďte na název pravidla nebo na "Odlišné" pro podrobnosti.</t>
+      <t id="132">Vytvořit</t>
+      <t id="133">Není co nahrát</t>
+      <t id="134">Nastavit jako výchozí</t>
+      <t id="135">Již výchozí</t>
+      <t id="136">Nyní: nenastaveno</t>
+      <t id="137">Nové pravidlo dostane název "%s".</t>
+      <t id="138">Přeskočit</t>
+      <t id="139">Pravidla jsou stejná jako v poslední ručně uložené šabloně této hry. Není co nového uložit.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Přidat frakci: %s</t>
+      <t id="141">Přidat oblast: %s</t>
+      <t id="142">Nastavit "%s" na %s</t>
+      <t id="143">Přidat %s</t>
+      <t id="144">Změnit na %s</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">Pravidlo této hry převezme obsah pravidla šablony a ponechá si svůj název. Vše, co pravidlo používá, ho následuje.</t>
+      <t id="151">Pravidlo této hry si ponechá svůj obsah a získá zaškrtnuté položky pravidla šablony.</t>
+      <t id="152">Pravidlo této hry zůstane nedotčeno. Pravidlo šablony se vytvoří vedle něj.</t>
+      <t id="160">Frakce</t>
+      <t id="161">Oblasti</t>
+      <t id="162">%s pouze v šabloně: %s</t>
+      <t id="163">%s pouze v této hře: %s</t>
+      <t id="164">%s: šablona %s, tato hra %s</t>
+      <t id="166">Pravidlo je prázdné.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Zatím žádné šablony. Stisknutím "Uložit pravidla této hry" vytvoříte první.</t>
+      <t id="1001">Vyberte vlevo šablonu, abyste viděli, co obsahuje, a mohli ji nahrát.</t>
+      <t id="1002">Nahráno: %s.</t>
+      <t id="1003">Uloženo: %s pravidel obchodování, %s černých listin, %s přepsání oprávnění palby, %s výchozích.</t>
+      <t id="1004">%s frakcí nebo oblastí neznámých v této hře bylo vynecháno.</t>
+      <t id="1005">Každé pravidlo a výchozí nastavení této šablony už v této hře je. Není co nahrát.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Šablony</t>
+      <t id="90110">Ručně uložené šablony na hru</t>
+      <t id="90111">Když hra dosáhne tohoto počtu ručně uložených šablon, ukládání je blokováno, dokud jedna z nich není smazána.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Automatické ukládání</t>
+      <t id="90220">Ukládat každých</t>
+      <t id="90221">Minuty herního času mezi dvěma kontrolami; 0 to vypne. Automatické uložení se provede, jen když se pravidla liší od nejnovější šablony hry.</t>
+      <t id="90230">Ponechaných automatických uložení na hru</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Ladění</t>

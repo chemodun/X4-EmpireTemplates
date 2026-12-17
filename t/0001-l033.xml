@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Sauvegarde les règles commerciales, les listes noires et les ordres forcés d'ouvrir le feu du joueur sous forme de modèle, puis les charge, en tout ou en partie, dans un autre départ du jeu.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Sauver les règles de cette partie</t>
+      <t id="101">Cette partie a déjà %s modèles sauvés manuellement, la limite fixée dans les options des extensions. Supprimez-en un pour en sauver un nouveau.</t>
+      <t id="102">Supprimer le modèle "%s" ? Les règles de cette partie ne changent pas.</t>
+      <t id="103">Charger dans cette partie : %s ?</t>
+      <t id="104">Charger les éléments cochés dans cette partie : %s</t>
+      <t id="105">Supprimer le modèle sélectionné</t>
+      <t id="106">%s créés</t>
+      <t id="107">%s écrasés</t>
+      <t id="108">%s fusionnés</t>
+      <t id="109">%s défauts définis</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Modèles</t>
+      <t id="111">Sauvé %s \(%s\), au temps de jeu %s.</t>
+      <t id="112">sauvegarde auto</t>
+      <t id="113">Comparé</t>
+      <t id="114">Au chargement</t>
+      <t id="115">Défaut pour %s</t>
+      <t id="116">Règle de cette partie</t>
+      <t id="117">Règle du modèle</t>
+      <t id="118">Ordre forcé par défaut</t>
+      <t id="119">Actuel : %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Nouveau</t>
+      <t id="121">Identique</t>
+      <t id="122">Différent</t>
+      <t id="123">Ajouter en copie</t>
+      <t id="124">cette partie</t>
+      <t id="125">\(modèle\)</t>
+      <t id="126">Définir pour tous...</t>
+      <t id="127">Fusionner</t>
+      <t id="128">Créer une règle</t>
+      <t id="129">Pour tous : %s</t>
+      <t id="130">Un modèle contient les règles commerciales, les listes noires et les ordres forcés d'ouvrir le feu d'une partie, avec leurs défauts, tels qu'ils étaient à un instant donné. Sauvez-le ici, puis chargez-le dans n'importe laquelle de vos parties, en tout ou en partie.</t>
+      <t id="131">Cochez ce qu'il faut charger. Chaque règle du modèle devient une nouvelle règle, ou est versée dans une règle que cette partie possède déjà : choisissez-la sous "Règle de cette partie". Pointez un nom de règle ou "Différent" pour voir les détails.</t>
+      <t id="132">Créer</t>
+      <t id="133">Rien à charger</t>
+      <t id="134">Définir par défaut</t>
+      <t id="135">Déjà par défaut</t>
+      <t id="136">Actuel : non défini</t>
+      <t id="137">La nouvelle règle s'appellera "%s".</t>
+      <t id="138">Ignorer</t>
+      <t id="139">Les règles sont les mêmes que dans le dernier modèle sauvé manuellement de cette partie. Rien de nouveau à sauver.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Ajouter la faction : %s</t>
+      <t id="141">Ajouter le secteur : %s</t>
+      <t id="142">Définir "%s" sur %s</t>
+      <t id="143">Ajouter %s</t>
+      <t id="144">Changer en %s</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">La règle de cette partie prend le contenu de la règle du modèle et garde son propre nom. Tout ce qui utilise la règle la suit.</t>
+      <t id="151">La règle de cette partie garde son contenu et reçoit les entrées cochées de la règle du modèle.</t>
+      <t id="152">La règle de cette partie reste intacte. La règle du modèle est créée à côté.</t>
+      <t id="160">Factions</t>
+      <t id="161">Secteurs</t>
+      <t id="162">%s uniquement dans le modèle : %s</t>
+      <t id="163">%s uniquement dans cette partie : %s</t>
+      <t id="164">%s : modèle %s, cette partie %s</t>
+      <t id="166">La règle est vide.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Aucun modèle pour l'instant. Appuyez sur "Sauver les règles de cette partie" pour créer le premier.</t>
+      <t id="1001">Sélectionnez un modèle à gauche pour voir ce qu'il contient et le charger.</t>
+      <t id="1002">Chargé : %s.</t>
+      <t id="1003">Sauvé : %s règles commerciales, %s listes noires, %s ordres forcés d'ouvrir le feu, %s défauts.</t>
+      <t id="1004">%s factions ou secteurs inconnus dans cette partie ont été laissés de côté.</t>
+      <t id="1005">Chaque règle et chaque défaut de ce modèle est déjà dans cette partie. Rien à charger.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Modèles</t>
+      <t id="90110">Modèles sauvés manuellement par partie</t>
+      <t id="90111">Quand une partie a autant de modèles sauvés manuellement, la sauvegarde est bloquée jusqu'à ce que l'un d'eux soit supprimé.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Sauvegarde auto</t>
+      <t id="90220">Sauver toutes les</t>
+      <t id="90221">Minutes de temps de jeu entre deux contrôles ; 0 le désactive. Une sauvegarde auto n'est faite que si les règles diffèrent du modèle le plus récent de la partie.</t>
+      <t id="90230">Sauvegardes auto conservées par partie</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Débogage</t>

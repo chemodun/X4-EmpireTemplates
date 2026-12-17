@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Speichert die Handelsregeln, Sperrlisten und Überbrückungen der Feuerfreigabeautorisierung des Spielers als Vorlage und lädt sie ganz oder teilweise in einen anderen Spielstart.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Regeln dieses Spiels speichern</t>
+      <t id="101">Dieses Spiel hat bereits %s manuell gespeicherte Vorlagen, das in den Erweiterungsoptionen eingestellte Limit. Lösche eine, um eine neue zu speichern.</t>
+      <t id="102">Die Vorlage "%s" löschen? Die Regeln dieses Spiels bleiben unverändert.</t>
+      <t id="103">In dieses Spiel laden: %s?</t>
+      <t id="104">Die markierten Elemente in dieses Spiel laden: %s</t>
+      <t id="105">Ausgewählte Vorlage löschen</t>
+      <t id="106">%s erstellt</t>
+      <t id="107">%s überschrieben</t>
+      <t id="108">%s zusammengeführt</t>
+      <t id="109">%s Standards gesetzt</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Vorlagen</t>
+      <t id="111">Gespeichert %s \(%s\), zur Spielzeit %s.</t>
+      <t id="112">automatischer Speicherstand</t>
+      <t id="113">Verglichen</t>
+      <t id="114">Beim Laden</t>
+      <t id="115">Standard für %s</t>
+      <t id="116">Regel dieses Spiels</t>
+      <t id="117">Regel in der Vorlage</t>
+      <t id="118">Standard-Überbrückung</t>
+      <t id="119">Jetzt: %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Neu</t>
+      <t id="121">Identisch</t>
+      <t id="122">Unterschiedlich</t>
+      <t id="123">Als Kopie hinzufügen</t>
+      <t id="124">dieses Spiel</t>
+      <t id="125">\(Vorlage\)</t>
+      <t id="126">Für alle setzen...</t>
+      <t id="127">Zusammenführen</t>
+      <t id="128">Neue Regel erstellen</t>
+      <t id="129">Für alle: %s</t>
+      <t id="130">Eine Vorlage enthält die Handelsregeln, Sperrlisten und Überbrückungen der Feuerfreigabeautorisierung eines Spiels samt ihren Standards, so wie sie zu einem bestimmten Zeitpunkt waren. Speichere sie hier und lade sie dann in jedem deiner Spiele, ganz oder teilweise.</t>
+      <t id="131">Markiere, was geladen werden soll. Jede Regel der Vorlage wird zu einer neuen Regel oder fließt in eine Regel ein, die dieses Spiel schon hat: Wähle sie unter "Regel dieses Spiels". Zeige auf einen Regelnamen oder auf "Unterschiedlich", um die Details zu sehen.</t>
+      <t id="132">Erstellen</t>
+      <t id="133">Nichts zu laden</t>
+      <t id="134">Als Standard setzen</t>
+      <t id="135">Bereits der Standard</t>
+      <t id="136">Jetzt: nicht gesetzt</t>
+      <t id="137">Die neue Regel erhält den Namen "%s".</t>
+      <t id="138">Überspringen</t>
+      <t id="139">Die Regeln sind dieselben wie in der neuesten manuell gespeicherten Vorlage dieses Spiels. Es gibt nichts Neues zu speichern.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Fraktion hinzufügen: %s</t>
+      <t id="141">Sektor hinzufügen: %s</t>
+      <t id="142">"%s" auf %s setzen</t>
+      <t id="143">%s hinzufügen</t>
+      <t id="144">Ändern auf %s</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">Die Regel dieses Spiels übernimmt den Inhalt der Vorlagenregel und behält ihren eigenen Namen. Alles, was die Regel verwendet, folgt ihr.</t>
+      <t id="151">Die Regel dieses Spiels behält ihren Inhalt und erhält die markierten Einträge der Vorlagenregel.</t>
+      <t id="152">Die Regel dieses Spiels bleibt unberührt. Die Vorlagenregel wird daneben erstellt.</t>
+      <t id="160">Fraktionen</t>
+      <t id="161">Sektoren</t>
+      <t id="162">%s nur in der Vorlage: %s</t>
+      <t id="163">%s nur in diesem Spiel: %s</t>
+      <t id="164">%s: Vorlage %s, dieses Spiel %s</t>
+      <t id="166">Die Regel ist leer.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Noch keine Vorlagen. Drücke "Regeln dieses Spiels speichern", um die erste zu erstellen.</t>
+      <t id="1001">Wähle links eine Vorlage aus, um zu sehen, was sie enthält, und um sie zu laden.</t>
+      <t id="1002">Geladen: %s.</t>
+      <t id="1003">Gespeichert: %s Handelsregeln, %s Sperrlisten, %s Überbrückungen der Feuerfreigabeautorisierung, %s Standards.</t>
+      <t id="1004">%s Fraktionen oder Sektoren, die in diesem Spiel unbekannt sind, wurden ausgelassen.</t>
+      <t id="1005">Jede Regel und jeder Standard dieser Vorlage ist bereits in diesem Spiel vorhanden. Nichts zu laden.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Vorlagen</t>
+      <t id="90110">Manuell gespeicherte Vorlagen pro Spiel</t>
+      <t id="90111">Hat ein Spiel so viele manuell gespeicherte Vorlagen, wird das Speichern gesperrt, bis eine davon gelöscht wird.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Automatischer Speicherstand</t>
+      <t id="90220">Speichern alle</t>
+      <t id="90221">Minuten Spielzeit zwischen zwei Prüfungen; 0 schaltet es aus. Ein automatischer Speicherstand entsteht nur, wenn sich die Regeln von der neuesten Vorlage des Spiels unterscheiden.</t>
+      <t id="90230">Automatische Speicherstände pro Spiel</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Debug</t>

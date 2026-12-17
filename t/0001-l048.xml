@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Zapisuje zasady handlu, czarne listy i nadrzędne zasady autoryzacji otwarcia ognia gracza jako szablon i wczytuje je, w całości lub częściowo, w innej grze.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Zapisz zasady tej gry</t>
+      <t id="101">W tej grze jest już %s ręcznie zapisanych szablonów, czyli tyle, ile wynosi limit ustawiony w Opcjach rozszerzeń. Usuń jeden, aby zapisać nowy.</t>
+      <t id="102">Usunąć szablon "%s"? Zasady tej gry pozostaną bez zmian.</t>
+      <t id="103">Wczytać do tej gry: %s?</t>
+      <t id="104">Wczytaj zaznaczone pozycje do tej gry: %s</t>
+      <t id="105">Usuń wybrany szablon</t>
+      <t id="106">utworzono: %s</t>
+      <t id="107">zastąpiono: %s</t>
+      <t id="108">scalono: %s</t>
+      <t id="109">ustawiono domyślnych: %s</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Szablony</t>
+      <t id="111">Zapisano %s \(%s\), w czasie gry %s.</t>
+      <t id="112">autozapis</t>
+      <t id="113">Porównano</t>
+      <t id="114">Przy wczytaniu</t>
+      <t id="115">Domyślne dla: %s</t>
+      <t id="116">Zasada tej gry</t>
+      <t id="117">Zasada w szablonie</t>
+      <t id="118">Domyślna zasada nadrzędna</t>
+      <t id="119">Teraz: %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Nowa</t>
+      <t id="121">Identyczna</t>
+      <t id="122">Inna</t>
+      <t id="123">Dodaj jako kopię</t>
+      <t id="124">ta gra</t>
+      <t id="125">\(szablon\)</t>
+      <t id="126">Ustaw dla wszystkich...</t>
+      <t id="127">Scal</t>
+      <t id="128">Utwórz nową zasadę</t>
+      <t id="129">Dla wszystkich: %s</t>
+      <t id="130">Szablon zawiera zasady handlu, czarne listy i nadrzędne zasady autoryzacji otwarcia ognia jednej gry, wraz z ich ustawieniami domyślnymi, w stanie z jednego momentu. Zapisz go tutaj, a potem wczytaj w dowolnej swojej grze, w całości lub w części.</t>
+      <t id="131">Zaznacz, co wczytać. Każda zasada szablonu staje się nową zasadą lub trafia do zasady, którą ta gra już ma: wybierz ją w kolumnie "Zasada tej gry". Wskaż nazwę zasady lub "Inna", aby zobaczyć szczegóły.</t>
+      <t id="132">Utwórz</t>
+      <t id="133">Nic do wczytania</t>
+      <t id="134">Ustaw jako domyślną</t>
+      <t id="135">Już domyślna</t>
+      <t id="136">Teraz: nie ustawiono</t>
+      <t id="137">Nowa zasada otrzyma nazwę "%s".</t>
+      <t id="138">Pomiń</t>
+      <t id="139">Zasady są takie same jak w ostatnim ręcznie zapisanym szablonie tej gry. Nie ma nic nowego do zapisania.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Dodaj frakcję: %s</t>
+      <t id="141">Dodaj sektor: %s</t>
+      <t id="142">Ustaw "%s" na %s</t>
+      <t id="143">Dodaj: %s</t>
+      <t id="144">Zmień na %s</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">Zasada tej gry przejmuje zawartość zasady szablonu i zachowuje własną nazwę. Wszystko, co jej używa, za nią podąża.</t>
+      <t id="151">Zasada tej gry zachowuje swoją zawartość i otrzymuje zaznaczone wpisy zasady szablonu.</t>
+      <t id="152">Zasada tej gry pozostaje nietknięta. Zasada szablonu zostaje utworzona obok niej.</t>
+      <t id="160">Frakcje</t>
+      <t id="161">Sektory</t>
+      <t id="162">%s tylko w szablonie: %s</t>
+      <t id="163">%s tylko w tej grze: %s</t>
+      <t id="164">%s: szablon %s, ta gra %s</t>
+      <t id="166">Zasada jest pusta.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Brak szablonów. Naciśnij "Zapisz zasady tej gry", aby utworzyć pierwszy.</t>
+      <t id="1001">Wybierz szablon po lewej, aby zobaczyć, co zawiera, i go wczytać.</t>
+      <t id="1002">Wczytano: %s.</t>
+      <t id="1003">Zapisano: zasady handlu: %s, czarne listy: %s, nadrzędne zasady autoryzacji otwarcia ognia: %s, ustawienia domyślne: %s.</t>
+      <t id="1004">Pominięto frakcje lub sektory nieznane w tej grze: %s.</t>
+      <t id="1005">Każda zasada i ustawienie domyślne tego szablonu jest już w tej grze. Nie ma nic do wczytania.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Szablony</t>
+      <t id="90110">Ręcznie zapisane szablony na grę</t>
+      <t id="90111">Gdy gra ma tyle ręcznie zapisanych szablonów, zapisywanie jest blokowane, dopóki jeden z nich nie zostanie usunięty.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Autozapis</t>
+      <t id="90220">Zapisuj co</t>
+      <t id="90221">Minuty czasu gry między dwoma sprawdzeniami; 0 wyłącza. Autozapis powstaje tylko wtedy, gdy zasady różnią się od najnowszego szablonu gry.</t>
+      <t id="90230">Zachowane autozapisy na grę</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Debugowanie</t>

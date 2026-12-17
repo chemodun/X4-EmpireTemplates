@@ -5,7 +5,90 @@
     <page id="1972092454" title="Empire Templates" descr="" voice="no">
       <!-- mod identity -->
       <t id="1">Empire Templates</t>
-      <t id="2">Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start.</t>
+      <t id="2">Oyuncunun ticaret kurallarını, kara listelerini ve ateş yetkisi geçersiz kılmalarını şablon olarak kaydeder ve bunları tamamen ya da kısmen başka bir oyun başlangıcına yükler.</t>
+
+      <!-- Page: buttons and confirms (100-109) -->
+      <t id="100">Bu oyunun kurallarını kaydet</t>
+      <t id="101">Bu oyunda elle kaydedilmiş %s şablon var, bu Extension Options içinde ayarlanan sınırdır. Yenisini kaydetmek için birini silin.</t>
+      <t id="102">"%s" şablonu silinsin mi? Bu oyunun kuralları olduğu gibi kalır.</t>
+      <t id="103">Bu oyuna yükle: %s?</t>
+      <t id="104">İşaretli öğeleri bu oyuna yükle: %s</t>
+      <t id="105">Seçili şablonu sil</t>
+      <t id="106">%s oluşturuldu</t>
+      <t id="107">%s üzerine yazıldı</t>
+      <t id="108">%s birleştirildi</t>
+      <t id="109">%s varsayılan ayarlandı</t>
+
+      <!-- Page: titles and columns (110-119) -->
+      <t id="110">Şablonlar</t>
+      <t id="111">Kaydedildi: %s \(%s\), oyun zamanı %s.</t>
+      <t id="112">otomatik kayıt</t>
+      <t id="113">Karşılaştırılan</t>
+      <t id="114">Yüklenirken</t>
+      <t id="115">%s için varsayılan</t>
+      <t id="116">Bu oyunun kuralı</t>
+      <t id="117">Şablondaki kural</t>
+      <t id="118">Varsayılan geçersiz kılma</t>
+      <t id="119">Şimdi: %s</t>
+
+      <!-- Page: row states and choices (120-139) -->
+      <t id="120">Yeni</t>
+      <t id="121">Aynı</t>
+      <t id="122">Farklı</t>
+      <t id="123">Kopya olarak ekle</t>
+      <t id="124">bu oyun</t>
+      <t id="125">\(şablon\)</t>
+      <t id="126">Hepsi için ayarla...</t>
+      <t id="127">Birleştir</t>
+      <t id="128">Yeni kural oluştur</t>
+      <t id="129">Hepsi için: %s</t>
+      <t id="130">Şablon, bir oyunun ticaret kurallarını, kara listelerini ve ateş yetkisi geçersiz kılmalarını, varsayılanlarıyla birlikte, belirli bir andaki hâliyle tutar. Onu burada kaydedin, sonra herhangi bir oyununuza tamamen ya da kısmen yükleyin.</t>
+      <t id="131">Neyin yükleneceğini işaretleyin. Şablonun her kuralı yeni bir kural olur ya da bu oyunda zaten bulunan bir kurala eklenir: bunu "Bu oyunun kuralı" altından seçin. Ayrıntıları görmek için bir kural adına ya da "Farklı" üzerine gelin.</t>
+      <t id="132">Oluştur</t>
+      <t id="133">Yüklenecek bir şey yok</t>
+      <t id="134">Varsayılan yap</t>
+      <t id="135">Zaten varsayılan</t>
+      <t id="136">Şimdi: ayarlanmamış</t>
+      <t id="137">Yeni kuralın adı "%s" olur.</t>
+      <t id="138">Atla</t>
+      <t id="139">Kurallar, bu oyunun elle kaydedilen son şablonuyla aynı. Kaydedilecek yeni bir şey yok.</t>
+
+      <!-- Page: merge entries (140-149) -->
+      <t id="140">Fraksiyon ekle: %s</t>
+      <t id="141">Sektör ekle: %s</t>
+      <t id="142">"%s" ayarını %s yap</t>
+      <t id="143">%s ekle</t>
+      <t id="144">%s olarak değiştir</t>
+
+      <!-- Page: mouseovers (150-169) -->
+      <t id="150">Bu oyunun kuralı şablon kuralının içeriğini alır ve kendi adını korur. Kuralı kullanan her şey bunu izler.</t>
+      <t id="151">Bu oyunun kuralı kendi içeriğini korur ve şablon kuralının işaretli girdilerini alır.</t>
+      <t id="152">Bu oyunun kuralına dokunulmaz. Şablon kuralı onun yanında oluşturulur.</t>
+      <t id="160">Fraksiyonlar</t>
+      <t id="161">Sektörler</t>
+      <t id="162">%s yalnızca şablonda: %s</t>
+      <t id="163">%s yalnızca bu oyunda: %s</t>
+      <t id="164">%s: şablon %s, bu oyun %s</t>
+      <t id="166">Kural boş.</t>
+
+      <!-- Messages (1000+) -->
+      <t id="1000">Henüz şablon yok. İlkini oluşturmak için "Bu oyunun kurallarını kaydet" düğmesine basın.</t>
+      <t id="1001">İçeriğini görmek ve yüklemek için soldan bir şablon seçin.</t>
+      <t id="1002">Yüklendi: %s.</t>
+      <t id="1003">Kaydedildi: %s ticaret kuralı, %s kara liste, %s ateş yetkisi geçersiz kılma, %s varsayılan.</t>
+      <t id="1004">Bu oyunda bilinmeyen %s fraksiyon veya sektör dışarıda bırakıldı.</t>
+      <t id="1005">Bu şablonun her kuralı ve varsayılanı zaten bu oyunda var. Yüklenecek bir şey yok.</t>
+
+      <!-- Section: Templates (90100) -->
+      <t id="90100">Şablonlar</t>
+      <t id="90110">Oyun başına elle kaydedilen şablonlar</t>
+      <t id="90111">Bir oyunda bu kadar elle kaydedilmiş şablon olduğunda, biri silinene kadar kaydetme engellenir.</t>
+
+      <!-- Section: Autosave (90200) -->
+      <t id="90200">Otomatik kayıt</t>
+      <t id="90220">Şu aralıkla kaydet</t>
+      <t id="90221">İki kontrol arasındaki oyun zamanı dakikası; 0 bunu kapatır. Otomatik kayıt yalnızca kurallar oyunun en yeni şablonundan farklı olduğunda yapılır.</t>
+      <t id="90230">Oyun başına tutulan otomatik kayıtlar</t>
 
       <!-- Section: Debug (90900) -->
       <t id="90900">Hata Ayıklama</t>

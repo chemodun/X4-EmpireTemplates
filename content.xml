@@ -14,49 +14,49 @@
     description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
   <!-- French -->
   <text language="33"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Sauvegarde les règles commerciales, les listes noires et les ordres forcés d'ouvrir le feu du joueur sous forme de modèle, puis les charge, en tout ou en partie, dans un autre départ du jeu."></text>
   <!-- Spanish -->
   <text language="34"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Guarda las leyes de comercio, las listas negras y las anulaciones de autorización para abrir fuego del jugador como plantilla y las carga, en su totalidad o en parte, en otro inicio de juego."></text>
   <!-- Italian -->
   <text language="39"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Salva le regole commerciali, le liste nere e gli override di autorizzazione al fuoco del giocatore come modello e caricali, in tutto o in parte, in un'altra partita."></text>
   <!-- Czech -->
   <text language="42"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Uloží obchodní pravidla, černé listiny a přepsání oprávnění palby hráče jako šablonu a nahraje je, celé nebo částečně, v jiném začátku hry."></text>
   <!-- English -->
   <text language="44"
     description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
   <!-- Polish -->
   <text language="48"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Zapisuje zasady handlu, czarne listy i nadrzędne zasady autoryzacji otwarcia ognia gracza jako szablon i wczytuje je, w całości lub częściowo, w innej grze."></text>
   <!-- German -->
   <text language="49"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Speichert die Handelsregeln, Sperrlisten und Überbrückungen der Feuerfreigabeautorisierung des Spielers als Vorlage und lädt sie ganz oder teilweise in einen anderen Spielstart."></text>
   <!-- Portuguese -->
   <text language="55"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Salva as regras de negociação, as listas negras e as alterações de autorização de ataque do jogador como um modelo e carrega-os, no todo ou em parte, em outro jogo."></text>
   <!-- Japanese -->
   <text language="81"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="プレイヤーの交易ルール、ブラックリスト、攻撃許可の上書きをテンプレートとして保存し、別のゲーム開始に全部または一部をロードします。"></text>
   <!-- Korean -->
   <text language="82"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="플레이어의 무역 규정, 블랙리스트, 발포 승인 재정의를 템플릿으로 저장하고, 다른 게임 시작에 전체 또는 일부를 불러옵니다."></text>
   <!-- Chinese Simplified -->
   <text language="86"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="将玩家的贸易规则、黑名单和交战特权保存为模板，并可在另一个游戏开始中完整或部分载入。"></text>
   <!-- Chinese Traditional -->
   <text language="88"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="將玩家的貿易規則、黑名單和交戰特權儲存為範本，並可在另一個遊戲開始中完整或部分載入。"></text>
   <!-- Turkish -->
   <text language="90"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Oyuncunun ticaret kurallarını, kara listelerini ve ateş yetkisi geçersiz kılmalarını şablon olarak kaydeder ve bunları tamamen ya da kısmen başka bir oyun başlangıcına yükler."></text>
   <!-- Bulgarian -->
   <text language="359"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Запазва правилата за търговия, черните списъци и отмените на разрешението за стрелба на играча като шаблон и ги зарежда, изцяло или частично, в друго начало на игра."></text>
   <!-- Ukrainian -->
   <text language="380"
-    description="Save the player's trade rules, blacklists and fire authorisation overrides as a template and load them, in full or in part, in another game start."></text>
+    description="Зберігає правила торгівлі, чорні списки та перевизначення дозволу на відкриття вогню гравця як шаблон і завантажує їх, повністю або частково, в іншому ігровому старті."></text>
   <dependency version="900"></dependency>
   <dependency id="ws_2042901274" optional="false" name="SirNukes Mod Support APIs" version="195"></dependency>
   <dependency id="ws_3715253556" optional="false" name="Options Helper" version="110"></dependency>
