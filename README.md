@@ -10,7 +10,7 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 - **Available in every game**: templates are stored outside the saves, in `uidata.xml`, so a template saved in one game is listed in every other game, new or old.
 - **Compare before loading**: each rule of a template is shown as **New**, **Identical** or **Different** against the rules of the current game; the values of both rules show in the mouseover or in rows under the rule.
 - **Load in full or in part**: tick the rules and the defaults to load; nothing else is touched.
-- **Load or Replace**: **Load** keeps the rules that only this game has, **Replace** also deletes the ticked ones, so the game ends up with the rules of the template.
+- **Load or Replace**: **Load** keeps the rules and defaults that only this game has, **Replace** also deletes the ticked rules and clears the ticked defaults, so the game ends up with the rules of the template.
 - **Your choice for a rule the game already has**: **Overwrite**, **Merge** or **Add as a copy**, per rule or for a whole group at once.
 - **Any target rule**: a template rule can go into any rule of the game of the same kind, not only into the one with the same name.
 - **Grouped list**: the templates are listed per game, each game as a row that expands to its templates.
@@ -21,13 +21,13 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 - A game holds a limited number of manually saved templates, 5 by default and 10 at most. When the limit is reached, saving is blocked until one of them is deleted.
 - Only the newest autosaves of a game are kept: 1, 5 or 10. Manually saved templates are never removed by an autosave.
 - A template holds trade rules, blacklists, fire authorisation overrides and their defaults only. The other Player Info settings are not saved.
-- A faction or a sector that the game does not have is left out of a loaded rule; a message says how many were left out.
-- **Load** never removes a rule from the game. **Replace** deletes only the ticked rules marked **Only in this game**.
+- A faction or a sector that the game does not have is left out of a loaded rule, and out of the comparison; a message says how many were left out.
+- **Load** never removes a rule from the game and never clears a default. **Replace** deletes only the ticked rules and clears only the ticked defaults marked **Only in this game**.
 - Templates are stored in `uidata.xml`, the file of the game's UI settings in the user's X4 folder, not in a save.
 
 ## Requirements
 
-- **X4: Foundations**: Version **9.00** or higher.
+- **X4: Foundations**: Version **8.00** or higher.
 - **Mod Support APIs**: Version **1.95** or higher by [SirNukes](https://next.nexusmods.com/profile/sirnukes?gameId=2659).
   - Available on Steam: [SirNukes Mod Support APIs](https://steamcommunity.com/sharedfiles/filedetails/?id=2042901274)
   - Available on Nexus Mods: [Mod Support APIs](https://www.nexusmods.com/x4foundations/mods/503)
@@ -43,7 +43,7 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 
 Optional:
 
-- [UI Extensions and HUD](https://www.nexusmods.com/x4foundations/mods/552) by [kuertee](https://www.nexusmods.com/profile/kuertee?gameId=2659). The extension works with it and without it; only the place of the sidebar entry differs.
+- [UI Extensions and HUD](https://www.nexusmods.com/x4foundations/mods/552) by [kuertee](https://www.nexusmods.com/profile/kuertee?gameId=2659). The extension works with it and without it.
 
 ## Installation
 
@@ -56,10 +56,7 @@ Or you can do it via the Nexus Mods - [Empire Templates](https://www.nexusmods.c
 
 ## Usage
 
-Open the **Player Info** menu and pick **Empire Templates** in its left sidebar:
-
-- **With UI Extensions** - the entry sits right under **Global Orders**.
-- **Without UI Extensions** - the entry is the last one of the sidebar.
+Open the **Player Info** menu and pick **Empire Templates** in its left sidebar, right under **Global Orders**.
 
 The page has two parts: the list of templates on the left, the content of the selected template on the right.
 
@@ -78,10 +75,12 @@ In the example three games hold four templates each: two saved manually and two 
 
 What you get:
 
-- **A new template** - every press adds one to the current game; nothing is replaced.
+- **A new template** - every press adds one to the current game.
 - **Its mark** - the date and time of the save and the game time of that moment.
+- **One per minute** - a second save within the same minute replaces the newest manually saved template of the game, as the list could not tell the two apart.
 - **No changes, no save** - while the rules are the same as in the latest manually saved template of the game, the button is blocked and a line under it says so.
-- **The limit** - when the game has as many manually saved templates as the **Manually saved templates per game** option allows, the button is blocked and a line under it says so. Delete a template of the game to save again.
+- **No rules, no save** - while the game has no trade rules, blacklists or fire authorisation overrides, the button is blocked and a line under it says so.
+- **The limit** - when the game has as many manually saved templates as the **Manually saved templates per game** option allows, the button is blocked and a line under it says so. Delete a template of the game to save again. A save within the same minute as the newest one is not blocked, as it replaces that one.
 
 ![The Save button blocked at the limit of manually saved templates](docs/images/save_limit.png)
 
@@ -91,7 +90,7 @@ In the example the limit is set to 2: the rules have changed, but the game alrea
 
 Autosave is off until the **Save every** option is set, and it is set per game. The rules are then checked each time that many minutes of game time have passed.
 
-A check compares the rules of the game with its newest template, saved manually or automatically. Nothing is written when they hold the same; otherwise a new template is saved and marked **(autosave)** in the list. When a game has more autosaves than the **Autosaves kept per game** option allows, the oldest ones are removed. Manually saved templates are not counted and are never removed.
+A check compares the rules of the game with its newest template, saved manually or automatically. Nothing is written when they hold the same or the game has no rules; otherwise a new template is saved and marked **(autosave)** in the list, replacing the newest autosave when that one was saved within the same minute. When a game has more autosaves than the **Autosaves kept per game** option allows, the oldest ones are removed. Manually saved templates are not counted and are never removed.
 
 ### Loading a template
 
@@ -99,14 +98,16 @@ A check compares the rules of the game with its newest template, saved manually 
 2. Read the list on the right: every rule of the template, grouped as trade rules, blacklists and fire authorisation overrides.
 3. Tick what to load. Rules that are **New** or **Different** are ticked from the start; the tick of a group title switches the whole group.
 4. For each **Different** rule choose under **On load** what happens to the rule of the game.
-5. Press **Load the ticked items into this game**, or **Replace the rules of this game** to load the same and then delete the ticked rules that only this game has. Each button shows how many items it changes, and the confirmation counts the rules created, overwritten, merged and deleted and the defaults set.
+5. Press **Load the ticked items into this game**, or **Replace the rules of this game** to load the same and then clear the ticked defaults and delete the ticked rules that only this game has. Each button shows how many items it changes, and the confirmation counts the rules created, overwritten, merged and deleted and the defaults set and cleared.
+
+The line above the list says when there is nothing to load: every rule and default of the template is already in the game. It also says when **Replace** still has rules to delete or defaults to clear.
 
 The columns of a rule row:
 
 - **Rule in the template** - the name of the rule. The mouseover lists what the rule holds.
 - **Rule of this game** - where the template rule goes: **Create a new rule**, or any rule of the same kind this game already has. Rules with the same name are paired from the start.
-- **Compared** - **New**: the game has no such rule, the mouseover lists what the template rule holds; **Identical**: the two rules hold the same; **Different**: the mouseover lists what each of the two rules holds, then what only the template holds and what only this game holds. The **+** button before **New** or **Different** opens one row per setting under the rule: the template's value under **Rule in the template**, this game's value under **Rule of this game**, and the values that differ in orange. **Only in this game** marks a rule of this game that no template rule goes into; these rules are listed at the end of their group.
-- **On load** - what the load does with the row: **Create**, **Nothing to load**, **Skip** for an unticked row, or your choice for a **Different** rule. For a rule only in this game: **Deleted by Replace** while it is ticked, **Kept** otherwise; **Load** keeps it either way.
+- **Compared** - **New**: the game has no such rule, the mouseover lists what the template rule holds; **Identical**: the two rules hold the same; **Different**: the mouseover lists what each of the two rules holds, then what only the template holds and what only this game holds. The **+** button before **New** or **Different** opens one row per setting under the rule: the template's value under **Rule in the template**, this game's value under **Rule of this game**, and the values that differ in orange. **Only in this game** marks a rule of this game that no template rule goes into, or a default this game sets and the template does not; these are listed at the end of their group.
+- **On load** - what the load does with the row: **Create**, **Nothing to load**, **Skip** for an unticked row, or your choice for a **Different** rule. For a rule only in this game: **Deleted by Replace** while it is ticked, **Kept** otherwise; for a default only in this game: **Cleared by Replace** or **Kept**. **Load** keeps both either way.
 
 ![A template of another game compared with the current one, with the value rows and the mouseover of a Different rule](docs/images/compare.png)
 
@@ -132,11 +133,15 @@ In the example **Trade Rule: Allies Only** is merged and gets three factions, **
 
 ### Replace
 
-**Replace** does what **Load** does, then deletes the rules ticked as **Only in this game**. Untick one to keep it. Stations and ships that use a deleted rule go back to the default, as when a rule is deleted in the Player Info menu, and a default that a deleted rule held is no longer set unless the load sets it.
+**Replace** does what **Load** does, then clears the defaults and deletes the rules ticked as **Only in this game**. Untick one to keep it. Both are listed at the end of their group.
 
-![The confirmation of Replace, with the rules only in this game marked Deleted by Replace](docs/images/replace.png)
+- **A rule only in this game** - no template rule goes into it. Stations and ships that use a deleted rule go back to the default, as when a rule is deleted in the Player Info menu.
+- **A default only in this game** - this game sets it, the template does not; **Now: ...** names the rule that holds it. Once cleared, the default is not set, as in the game the template comes from.
+- **A default left without its rule** - a default held by a deleted rule is no longer set unless the load sets it. The confirmation of **Replace** names each such default.
 
-In the example four trade rules and five blacklists exist only in this game, and all of them are ticked. **Default for Station Trades** is unticked, so the load leaves it alone; its current holder, **Trade Rule: Everyone**, is deleted, so after the replace the default is no longer set.
+![The confirmation of Replace: the rules only in this game marked Deleted by Replace, a default only in this game marked Cleared by Replace, and the default left without its rule named](docs/images/replace.png)
+
+In the example four trade rules and five blacklists exist only in this game, and all of them are ticked. **Default for Sale of Ships** is set in this game and not in the template, so **Replace** clears it. **Default for Station Trades** is unticked, so the load leaves it alone; its current holder, **Trade Rule: Everyone**, is deleted, and the confirmation names that default as left unset.
 
 ### Defaults
 
@@ -181,7 +186,7 @@ The options are kept in the save, so each game has its own.
 
 ## Changelog
 
-### [1.00] - 2026-12-??
+### [1.00] - 2026-12-18
 
 - **Added**
   - Initial version.

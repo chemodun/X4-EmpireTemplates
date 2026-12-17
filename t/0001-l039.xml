@@ -76,17 +76,25 @@
       <t id="170">Sostituisci le regole di questa partita: %s</t>
       <t id="171">Sostituire le regole di questa partita: %s?</t>
       <t id="172">%s eliminate</t>
-      <t id="173">Carica gli elementi selezionati. Le regole che ha solo questa partita restano invariate.</t>
-      <t id="174">Carica gli elementi selezionati come Carica, poi elimina le regole selezionate che ha solo questa partita. Le stazioni e le navi che usano una regola eliminata tornano al default.</t>
+      <t id="173">Carica gli elementi selezionati. Le regole e i default che ha solo questa partita restano invariati.</t>
+      <t id="174">Carica gli elementi selezionati come Carica, poi rimuove i default selezionati ed elimina le regole selezionate che ha solo questa partita. Le stazioni e le navi che usano una regola eliminata tornano al default.</t>
       <t id="175">Nessuna regola del modello è destinata a questa regola. Sostituisci la elimina finché è selezionata; Carica la mantiene.</t>
       <t id="176">Sostituito: %s.</t>
+      <t id="177">Rimosso da Sostituisci</t>
+      <t id="178">Il modello non imposta alcuna regola per questo default. Sostituisci lo rimuove finché è selezionato; Carica lo mantiene.</t>
+      <t id="179">%s default rimossi</t>
+      <t id="180">Questi default perdono la loro regola e restano non impostati: %s.</t>
+      <t id="181">Ogni regola e default di questo modello è già presente in questa partita. Sostituisci può ancora eliminare le regole e rimuovere i default che ha solo questa partita.</t>
+      <t id="182">Questo modello non contiene regole. Niente da caricare.</t>
+      <t id="183">Questa partita non ha regole. Niente da salvare.</t>
+      <t id="184">Mantenuto</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Nessun modello per ora. Premi "Salva le regole di questa partita" per creare il primo.</t>
       <t id="1001">Seleziona un modello a sinistra per vedere cosa contiene e per caricarlo.</t>
       <t id="1002">Caricato: %s.</t>
-      <t id="1003">Salvato: %s regole commerciali, %s liste nere, %s override di autorizzazione al fuoco, %s default.</t>
-      <t id="1004">%s fazioni o settori sconosciuti in questa partita sono stati omessi.</t>
+      <t id="1003">Salvato. Regole commerciali: %s, liste nere: %s, override di autorizzazione al fuoco: %s, default: %s.</t>
+      <t id="1004">Fazioni o settori sconosciuti in questa partita, omessi: %s.</t>
       <t id="1005">Ogni regola e default di questo modello è già presente in questa partita. Niente da caricare.</t>
 
       <!-- Section: Templates (90100) -->

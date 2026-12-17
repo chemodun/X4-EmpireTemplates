@@ -76,17 +76,25 @@
       <t id="170">Substituir as regras deste jogo: %s</t>
       <t id="171">Substituir as regras deste jogo: %s?</t>
       <t id="172">%s apagadas</t>
-      <t id="173">Carrega os itens marcados. As regras que só este jogo tem permanecem como estão.</t>
-      <t id="174">Carrega os itens marcados como Carregar e depois apaga as regras marcadas que só este jogo tem. Estações e naves que usam uma regra apagada voltam ao padrão.</t>
+      <t id="173">Carrega os itens marcados. As regras e os padrões que só este jogo tem permanecem como estão.</t>
+      <t id="174">Carrega os itens marcados como Carregar e depois remove os padrões marcados e apaga as regras marcadas que só este jogo tem. Estações e naves que usam uma regra apagada voltam ao padrão.</t>
       <t id="175">Nenhuma regra do modelo aponta para esta regra. Substituir a apaga enquanto estiver marcada; Carregar a mantém.</t>
       <t id="176">Substituído: %s.</t>
+      <t id="177">Removido por Substituir</t>
+      <t id="178">O modelo não define nenhuma regra para este padrão. Substituir o remove enquanto estiver marcado; Carregar o mantém.</t>
+      <t id="179">%s padrões removidos</t>
+      <t id="180">Estes padrões perdem a sua regra e ficam sem definição: %s.</t>
+      <t id="181">Todas as regras e padrões deste modelo já estão neste jogo. Substituir ainda pode apagar as regras e remover os padrões que só este jogo tem.</t>
+      <t id="182">Este modelo não contém regras. Nada a carregar.</t>
+      <t id="183">Este jogo não tem regras. Nada a salvar.</t>
+      <t id="184">Mantido</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Nenhum modelo ainda. Pressione "Salvar as regras deste jogo" para criar o primeiro.</t>
       <t id="1001">Selecione um modelo à esquerda para ver o que ele contém e para carregá-lo.</t>
       <t id="1002">Carregado: %s.</t>
-      <t id="1003">Salvo: %s regras de negociação, %s listas negras, %s alterações de autorização de ataque, %s padrões.</t>
-      <t id="1004">%s facções ou setores desconhecidos neste jogo foram deixados de fora.</t>
+      <t id="1003">Salvo. Regras de negociação: %s, listas negras: %s, alterações de autorização de ataque: %s, padrões: %s.</t>
+      <t id="1004">Facções ou setores desconhecidos neste jogo, deixados de fora: %s.</t>
       <t id="1005">Todas as regras e padrões deste modelo já estão neste jogo. Nada a carregar.</t>
 
       <!-- Section: Templates (90100) -->

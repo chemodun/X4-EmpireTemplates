@@ -17,7 +17,7 @@ local et = {
   mode = "empire_templates",
   callbackId = "empire_templates",
   textPage = 1972092454,
-  icon = "menu_save",
+  icon = "et_templates",
   configBlackboard = "$EmpireTemplatesConfig",
   gameIdBlackboard = "$EmpireTemplatesGalaxy",
   storeVersion = 1,
@@ -55,6 +55,18 @@ function et.Error(message, ...) write(UIError, message, ...) end
 function et.Debug(message, ...) if et.debugLevel ~= "none" then write(UIDebug, message, ...) end end
 function et.Trace(message, ...) if et.debugLevel == "trace" then write(UITrace, message, ...) end end
 
+-- the transmute (Allographyne) default of trade rules came with 9.00
+function et.HasTransmute()
+  if et.hasTransmute == nil then
+    local ok, major = pcall(function() return C.GetGameVersion().major end)
+    if not ok then
+      et.Error("game version not read, transmute default assumed: %s", tostring(major))
+    end
+    et.hasTransmute = not ok or major >= 9
+  end
+  return et.hasTransmute
+end
+
 function et.PlayerId()
   return ConvertStringTo64Bit(tostring(C.GetPlayerID()))
 end
@@ -87,7 +99,9 @@ function et.Slots(kind)
   local slots = {}
   if kind == "traderule" then
     for _, use in ipairs({ { "trade", 11017 }, { "supply", 11018 }, { "build", 11019 }, { "transmute", 11045 } }) do
-      table.insert(slots, { key = use[1], label = string.format(et.Text(115), ReadText(1001, use[2])) })
+      if use[1] ~= "transmute" or et.HasTransmute() then
+        table.insert(slots, { key = use[1], label = string.format(et.Text(115), ReadText(1001, use[2])) })
+      end
     end
   elseif kind == "blacklist" then
     for _, listType in ipairs({ "sectortravel", "sectoractivity", "objectactivity" }) do
@@ -131,7 +145,7 @@ function et.ReadTradeRules()
         defaults.trade = true
       end
       for _, use in ipairs({ "supply", "build", "transmute" }) do
-        if C.IsPlayerTradeRuleDefault(id, use) then
+        if (use ~= "transmute" or et.HasTransmute()) and C.IsPlayerTradeRuleDefault(id, use) then
           defaults[use] = true
         end
       end
@@ -218,13 +232,13 @@ local function cStrings(list)
   return array
 end
 
--- entries this game does not know are left out and counted
+-- entries this game does not know are left out; counted when a load passes its ctx
 local function keepKnown(list, isKnown, ctx)
   local result = {}
   for _, value in ipairs(list) do
     if isKnown(value) then
       result[#result + 1] = value
-    else
+    elseif ctx then
       ctx.dropped = ctx.dropped + 1
       et.Debug("left out, unknown in this game: %s", type(value) == "table" and tostring(value.faction) or tostring(value))
     end
@@ -247,6 +261,24 @@ end
 -- FindMacro is the only check that does not log an error for a missing macro
 local function isSectorMacro(macro)
   return C.FindMacro(macro) and ffi.string(C.GetMacroClass(macro)) == "sector"
+end
+
+-- the template rule as this game can hold it: what a load would leave out is not there
+function et.Loadable(kind, rule, knownFactions)
+  local function isFaction(faction) return knownFactions[faction] end
+  local copy = {}
+  for key, value in pairs(rule) do
+    copy[key] = value
+  end
+  if kind == "traderule" then
+    copy.factions = keepKnown(rule.factions, isFaction)
+  elseif kind == "blacklist" then
+    copy.macros = keepKnown(rule.macros, isSectorMacro)
+    copy.factions = keepKnown(rule.factions, isFaction)
+  else
+    copy.settings = keepKnown(rule.settings, function(setting) return knownFactions[setting.faction] end)
+  end
+  return copy
 end
 
 -- returns the rule id; an id given updates that rule, none creates one
@@ -305,18 +337,20 @@ function et.WriteRule(kind, rule, id, name, ctx)
   return C.CreateFightRule(info)
 end
 
-function et.SetDefault(kind, slot, id)
+-- value false clears the default the rule holds
+function et.SetDefault(kind, slot, id, value)
+  value = value ~= false
   if kind == "traderule" then
     if slot.key == "trade" then
-      C.SetPlayerTradeRuleDefault(id, "buy", true)
-      C.SetPlayerTradeRuleDefault(id, "sell", true)
+      C.SetPlayerTradeRuleDefault(id, "buy", value)
+      C.SetPlayerTradeRuleDefault(id, "sell", value)
     else
-      C.SetPlayerTradeRuleDefault(id, slot.key, true)
+      C.SetPlayerTradeRuleDefault(id, slot.key, value)
     end
   elseif kind == "blacklist" then
-    C.SetPlayerBlacklistDefault(id, slot.type, slot.group, true)
+    C.SetPlayerBlacklistDefault(id, slot.type, slot.group, value)
   else
-    C.SetPlayerFightRuleDefault(id, "attack", true)
+    C.SetPlayerFightRuleDefault(id, "attack", value)
   end
 end
 
@@ -396,9 +430,24 @@ function et.GameSets(gameId)
   return list
 end
 
--- an autosave never removes a manual set: only the oldest autosaves go
+-- the newest set of this kind when it was saved in the same minute: the list could not tell the two apart
+function et.SameMinuteSet(gameId, set, auto)
+  local minute = et.DateText(set.savedAt)
+  for _, stored in ipairs(et.GameSets(gameId)) do
+    if (stored.auto or false) == (auto or false) then
+      return et.DateText(stored.savedAt) == minute and stored or nil
+    end
+  end
+  return nil
+end
+
+-- an autosave never removes a manual set: only the oldest autosaves go; a set of the same minute is replaced
 function et.AddSet(gameId, set, auto)
   local sets = et.Store().sets
+  local replaced = et.SameMinuteSet(gameId, set, auto)
+  if replaced then
+    sets[replaced.key] = nil
+  end
   local key, n = gameId .. " @ " .. set.savedAt, 1
   while sets[key] do
     n = n + 1
@@ -419,12 +468,31 @@ function et.AddSet(gameId, set, auto)
       end
     end
   end
+  if replaced then
+    et.Debug("%s replaces %s, saved in the same minute", key, replaced.key)
+    if et.selected == replaced.key then
+      et.selected = key
+      et.preview = et.BuildPreview(key)
+    end
+  end
   C.SaveUIUserData()
   return key
 end
 
--- why a manual save is refused: "same" as the latest manual set, or "limit" reached; nil when it is allowed
+local function ruleCount(set)
+  local count = 0
+  for _, kind in ipairs(et.kinds) do
+    count = count + #set[kind.field]
+  end
+  return count
+end
+
+-- why a manual save is refused: an "empty" game, "same" as the latest manual set, or "limit" reached; nil when it is allowed
 function et.SaveBlock(gameId, set)
+  set = set or et.Capture()
+  if ruleCount(set) == 0 then
+    return "empty"
+  end
   local count, latest = 0, nil
   for _, stored in ipairs(et.GameSets(gameId)) do
     if not stored.auto then
@@ -432,10 +500,10 @@ function et.SaveBlock(gameId, set)
       latest = latest or stored
     end
   end
-  if latest and et.SameAsStored(set or et.Capture(), latest.key) then
+  if latest and et.SameAsStored(set, latest.key) then
     return "same"
   end
-  return count >= et.manualLimit and "limit" or nil
+  return (count >= et.manualLimit and not et.SameMinuteSet(gameId, set, false)) and "limit" or nil
 end
 
 -- nil when the save is refused
@@ -507,14 +575,13 @@ function et.Autosave(reason)
     return
   end
   local set, counts, defaults = et.Capture()
+  if ruleCount(set) == 0 then
+    et.Trace("autosave (%s): no rules, nothing to save", reason)
+    return
+  end
   local newest = et.GameSets(gameId)[1]
-  if newest then
-    if et.SameAsStored(set, newest.key) then
-      et.Trace("autosave (%s): nothing changed since %s", reason, newest.key)
-      return
-    end
-  elseif counts[1] + counts[2] + counts[3] == 0 then
-    et.Trace("autosave (%s): no rules and no template, nothing to save", reason)
+  if newest and et.SameAsStored(set, newest.key) then
+    et.Trace("autosave (%s): nothing changed since %s", reason, newest.key)
     return
   end
   local key = et.AddSet(gameId, set, true)
@@ -946,10 +1013,11 @@ end
 -- status, merge entries and tick follow the rule of this game a template rule is aimed at; changed rows start ticked
 function et.SetTarget(group, item, match)
   local kind = group.kind.key
+  local rule = et.Loadable(kind, item.rule, group.knownFactions)
   item.match = match
-  item.status = (not match and "new") or (et.SameRule(kind, item.rule, match) and "same") or "differs"
+  item.status = (not match and "new") or (et.SameRule(kind, rule, match) and "same") or "differs"
   item.checked = item.status ~= "same"
-  item.merge = (item.status == "differs") and et.MergeEntries(kind, item.rule, match, group.knownFactions) or nil
+  item.merge = (item.status == "differs") and et.MergeEntries(kind, rule, match, group.knownFactions) or nil
 end
 
 -- a default is unchanged when this game's default for the slot already is the template rule's target
@@ -983,6 +1051,25 @@ local function extraChecked(group, rule)
   return not group.keep[tostring(rule.id)]
 end
 
+-- defaults of this game the template does not set; Replace clears the ticked ones
+function et.OwnDefaults(group)
+  local wanted, own = {}, {}
+  for _, default in ipairs(group.defaults) do
+    wanted[default.slot.key] = true
+  end
+  for _, slot in ipairs(et.Slots(group.kind.key)) do
+    local holder = group.haveDefaults[slot.key]
+    if holder and not wanted[slot.key] then
+      own[#own + 1] = { slot = slot, holder = holder }
+    end
+  end
+  return own
+end
+
+local function clearChecked(group, slot)
+  return not group.keepDefaults[slot.key]
+end
+
 -- rules start paired by name; the player can aim each at any rule of this game of the same kind
 function et.BuildPreview(gameId)
   local set = gameId and et.GetSet(gameId)
@@ -995,7 +1082,7 @@ function et.BuildPreview(gameId)
   for _, kind in ipairs(et.kinds) do
     local rules = set[kind.field] --[[@as table[] ]]
     local current = game[kind.key]
-    local group = { kind = kind, items = {}, defaults = {}, current = current, haveDefaults = {}, knownFactions = knownFactions, keep = {} }
+    local group = { kind = kind, items = {}, defaults = {}, current = current, haveDefaults = {}, knownFactions = knownFactions, keep = {}, keepDefaults = {} }
     for key, index in pairs(et.DefaultIndex(kind.key, current)) do
       group.haveDefaults[key] = current[index]
     end
@@ -1043,19 +1130,37 @@ local function groupMode(group)
   return mode or "overwrite"
 end
 
--- what a load would do with the ticks and choices as they are; changes = rows that differ from this game at all; deleted = Replace only
+-- what a load would do with the ticks and choices as they are; changes = rows that differ from this game at all;
+-- deleted, cleared and orphans (defaults left without their deleted rule) = Replace only
 function et.Plan(preview)
-  local plan = { created = 0, updated = 0, merged = 0, defaults = 0, total = 0, changes = 0, deleted = 0 }
+  local plan = { created = 0, updated = 0, merged = 0, defaults = 0, total = 0, changes = 0, deleted = 0, cleared = 0, orphans = {}, held = 0 }
   for _, group in ipairs(preview.groups) do
+    plan.held = plan.held + #group.items
+    local deleted = {}
     for _, rule in ipairs(et.Extras(group)) do
       if extraChecked(group, rule) then
         plan.deleted = plan.deleted + 1
+        deleted[tostring(rule.id)] = true
+      end
+    end
+    for _, own in ipairs(et.OwnDefaults(group)) do
+      if clearChecked(group, own.slot) then
+        plan.cleared = plan.cleared + 1
+      elseif deleted[tostring(own.holder.id)] then
+        table.insert(plan.orphans, own.slot.label)
+      end
+    end
+    for _, default in ipairs(group.defaults) do
+      local holder = group.haveDefaults[default.slot.key]
+      if holder and deleted[tostring(holder.id)] and not (default.checked and defaultActive(default)) then
+        table.insert(plan.orphans, default.slot.label)
       end
     end
     for _, item in ipairs(group.items) do
       if itemActive(item) then
         plan.changes = plan.changes + 1
         if item.checked then
+          ---@type "updated"|"created"|"merged", integer
           local result, count = "updated", 1
           if item.status == "new" or item.action == "copy" then
             result = "created"
@@ -1087,7 +1192,7 @@ end
 
 local function planText(plan, replace)
   local parts = {}
-  for _, part in ipairs({ { plan.created, 106 }, { plan.updated, 107 }, { plan.merged, 108 }, { plan.defaults, 109 }, { replace and plan.deleted or 0, 172 } }) do
+  for _, part in ipairs({ { plan.created, 106 }, { plan.updated, 107 }, { plan.merged, 108 }, { plan.defaults, 109 }, { replace and plan.deleted or 0, 172 }, { replace and plan.cleared or 0, 179 } }) do
     if part[1] > 0 then
       parts[#parts + 1] = string.format(et.Text(part[2]), part[1])
     end
@@ -1111,13 +1216,14 @@ local removeRule = {
   fightrule = function(id) C.RemoveFightRule(id) end,
 }
 
--- replace: after the load, also delete the ticked rules of this game no template rule is aimed at
+-- replace: after the load, also clear the ticked defaults and delete the ticked rules only this game has
 function et.Load(preview, replace)
   local ctx = { factions = et.KnownFactions(), dropped = 0 }
-  local n = { created = 0, updated = 0, merged = 0, copied = 0, defaults = 0, deleted = 0 }
+  local n = { created = 0, updated = 0, merged = 0, copied = 0, defaults = 0, deleted = 0, cleared = 0 }
   for _, group in ipairs(preview.groups) do
     local kind = group.kind.key
     local extras = replace and et.Extras(group) or {}
+    local owns = replace and et.OwnDefaults(group) or {}
     -- rows aimed at the same rule build on each other
     local written = {}
     for _, item in ipairs(group.items) do
@@ -1160,6 +1266,13 @@ function et.Load(preview, replace)
         n.defaults = n.defaults + 1
       end
     end
+    for _, own in ipairs(owns) do
+      if clearChecked(group, own.slot) then
+        et.SetDefault(kind, own.slot, own.holder.id, false)
+        n.cleared = n.cleared + 1
+        et.Trace("%s default %s cleared", kind, own.slot.key)
+      end
+    end
     for _, rule in ipairs(extras) do
       if extraChecked(group, rule) then
         removeRule[kind](rule.id)
@@ -1168,8 +1281,8 @@ function et.Load(preview, replace)
       end
     end
   end
-  et.Debug("%s %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d deleted, %d entries left out", replace and "replaced from" or "loaded", preview.set.key, n.created, n.updated, n.merged, n.copied, n.defaults, n.deleted, ctx.dropped)
-  local message = string.format(et.Text(replace and 176 or 1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults, deleted = n.deleted }, replace))
+  et.Debug("%s %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d deleted, %d defaults cleared, %d entries left out", replace and "replaced from" or "loaded", preview.set.key, n.created, n.updated, n.merged, n.copied, n.defaults, n.deleted, n.cleared, ctx.dropped)
+  local message = string.format(et.Text(replace and 176 or 1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults, deleted = n.deleted, cleared = n.cleared }, replace))
   if ctx.dropped > 0 then
     message = message .. " " .. string.format(et.Text(1004), ctx.dropped)
   end
@@ -1261,9 +1374,9 @@ function et.CreateList(menu, frame, x, y, width)
   if blocked == "limit" then
     row = ftable:addRow(false, { fixed = true })
     row[1]:setColSpan(4):createText(string.format(et.Text(101), et.manualLimit), { wordwrap = true, color = Color["text_warning"] })
-  elseif blocked == "same" and not saved then
+  elseif blocked and not saved then
     row = ftable:addRow(false, { fixed = true })
-    row[1]:setColSpan(4):createText(et.Text(139), { wordwrap = true, color = Color["text_inactive"] })
+    row[1]:setColSpan(4):createText(et.Text(blocked == "empty" and 183 or 139), { wordwrap = true, color = Color["text_inactive"] })
   end
   if saved then
     row = ftable:addRow(false, { fixed = true })
@@ -1377,7 +1490,7 @@ local function ruleName(kind, rule)
 end
 
 -- a group: title row, then per template rule its row, its value rows when expanded, its merge entries and the defaults it holds in the template;
--- last the rules only this game has
+-- last the rules and defaults only this game has
 function et.AddGroup(menu, ftable, group, keys)
   local kind = group.kind.key
   local inactive = Color["text_inactive"]
@@ -1408,10 +1521,14 @@ function et.AddGroup(menu, ftable, group, keys)
       allChecked = allChecked and default.checked
     end
   end
-  local extras = et.Extras(group)
+  local extras, owns = et.Extras(group), et.OwnDefaults(group)
   for _, rule in ipairs(extras) do
     active = active + 1
     allChecked = allChecked and extraChecked(group, rule)
+  end
+  for _, own in ipairs(owns) do
+    active = active + 1
+    allChecked = allChecked and clearChecked(group, own.slot)
   end
 
   local row = ftable:addRow(true, {})
@@ -1427,6 +1544,9 @@ function et.AddGroup(menu, ftable, group, keys)
     end
     for _, rule in ipairs(extras) do
       group.keep[tostring(rule.id)] = (not checked) or nil
+    end
+    for _, own in ipairs(owns) do
+      group.keepDefaults[own.slot.key] = (not checked) or nil
     end
     refresh(groupKey)
   end)
@@ -1535,6 +1655,20 @@ function et.AddGroup(menu, ftable, group, keys)
     row[6]:createText(et.Text(167), { mouseOverText = et.Text(175) })
     row[7]:createText(et.Text(delete and 168 or 169), { color = delete and Color["text_negative"] or inactive })
   end
+
+  for _, own in ipairs(owns) do
+    local clear = clearChecked(group, own.slot)
+    row = ftable:addRow(true, {})
+    local key = keyRow("own:" .. kind .. ":" .. own.slot.key)
+    checkBox(row[1], clear, true, function(checked)
+      group.keepDefaults[own.slot.key] = (not checked) or nil
+      refresh(key)
+    end)
+    row[2]:setColSpan(2):createText(own.slot.label)
+    row[4]:createText(string.format(et.Text(119), own.holder.name), { color = inactive })
+    row[6]:createText(et.Text(167), { mouseOverText = et.Text(178) })
+    row[7]:createText(et.Text(clear and 177 or 184), { color = clear and Color["text_negative"] or inactive })
+  end
 end
 
 -- right: the selected template against this game; everything above the rules stays in view
@@ -1568,12 +1702,28 @@ function et.CreatePreview(menu, frame, x, y, width)
   local set, plan = preview.set, et.Plan(preview)
   row = ftable:addRow(false, { fixed = true })
   row[1]:setColSpan(7):createText(string.format(et.Text(111), et.DateText(set.savedAt), Helper.getPassedUTCTime(set.savedAt), et.GameTimeText(set.gameTime)))
+  local replaceCount = plan.total + plan.deleted + plan.cleared
+  local intro = 131
+  if plan.held == 0 then
+    intro = 182
+  elseif plan.changes == 0 then
+    intro = replaceCount > 0 and 181 or 1005
+  end
   row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(7):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
+  row[1]:setColSpan(7):createText(et.Text(intro), { wordwrap = true, color = inactive })
+  -- a template without rules offers neither Load nor Replace
+  if plan.held == 0 then
+    restoreRows(ftable, "right")
+    return ftable
+  end
 
   if et.confirm and (et.confirm.kind == "load" or et.confirm.kind == "replace") then
     local replace = et.confirm.kind == "replace"
-    addConfirm(ftable, string.format(et.Text(replace and 171 or 103), planText(plan, replace)), function()
+    local question = string.format(et.Text(replace and 171 or 103), planText(plan, replace))
+    if replace and #plan.orphans > 0 then
+      question = question .. " " .. string.format(et.Text(180), table.concat(plan.orphans, ", "))
+    end
+    addConfirm(ftable, question, function()
       et.confirm = nil
       et.message = { side = "right", text = et.Load(preview, replace) }
       et.preview = et.BuildPreview(et.selected)
@@ -1593,7 +1743,7 @@ function et.CreatePreview(menu, frame, x, y, width)
     row = ftable:addRow(true, { fixed = true })
     row[1]:setColSpan(3):createButton({ active = plan.total > 0, mouseOverText = et.Text(173) }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
     row[1].handlers.onClick = ask("load")
-    row[4]:setColSpan(4):createButton({ active = plan.total + plan.deleted > 0, mouseOverText = et.Text(174) }):setText(string.format(et.Text(170), plan.total + plan.deleted), { halign = "center" })
+    row[4]:setColSpan(4):createButton({ active = replaceCount > 0, mouseOverText = et.Text(174) }):setText(string.format(et.Text(170), replaceCount), { halign = "center" })
     row[4].handlers.onClick = ask("replace")
   end
 
@@ -1640,8 +1790,10 @@ function et.CreatePage(menu, frame)
   -- vanilla's own row restore is meant for its pages
   menu.settoprow, menu.setselectedrow = nil, nil
 
-  local x = Helper.playerInfoConfig.offsetX + menu.sideBarWidth + Helper.minorPanelSpacing
-  local y = math.max(menu.playerInfoHeight, menu.topLevelHeight)
+  -- 8.00 has neither field: its own page position
+  local x = Helper.playerInfoConfig.offsetX + menu.sideBarWidth + (Helper.minorPanelSpacing or Helper.borderSize)
+  local playerInfoHeight = menu.playerInfoHeight or (Helper.playerInfoConfig.offsetY + Helper.playerInfoConfig.height + Helper.borderSize)
+  local y = math.max(playerInfoHeight, menu.topLevelHeight)
   local width = menu.playerInfoFullWidth - menu.sideBarWidth - Helper.borderSize
   local listWidth = math.floor(width * 0.35)
   et.tables = {
@@ -1655,7 +1807,7 @@ end
 -- *** With UIX: the entry goes into vanilla's own sidebar list ***
 
 function et.InstallUix(menu)
-  menu.registerCallback("createLeftBar_on_start", function(config)
+  local function addEntry(config)
     for _, entry in ipairs(config.leftBar) do
       if entry.mode == et.mode then
         return
@@ -1670,7 +1822,10 @@ function et.InstallUix(menu)
     end
     table.insert(config.leftBar, pos, { name = et.Text(1), icon = et.icon, mode = et.mode, active = true })
     et.Debug("sidebar entry added through UIX at %d", pos)
-  end, et.callbackId)
+  end
+  -- 9.00 builds the sidebar in createLeftBar, 8.00 in createPlayerInfo; only one of them fires
+  menu.registerCallback("createLeftBar_on_start", addEntry, et.callbackId)
+  menu.registerCallback("createPlayerInfo_on_start", addEntry, et.callbackId)
 
   menu.registerCallback("createInfoFrame_on_info_frame_mode", function(frame)
     if menu.mode == et.mode then
@@ -1679,7 +1834,7 @@ function et.InstallUix(menu)
   end, et.callbackId)
 end
 
--- *** Without UIX: vanilla's sidebar list is a local, so the entry is appended to the built bar ***
+-- *** Without UIX: vanilla's sidebar list is a local, so the entry is put into the built bar ***
 
 -- as vanilla does for its own entries: colour, and keep the row selected when ours opens or closes to nothing
 local function markOwnButton(menu, wasOurs)
@@ -1693,37 +1848,99 @@ local function markOwnButton(menu, wasOurs)
   end
 end
 
+-- the sidebar is the last table of the frame: 1 column in 9.00, 2 in 8.00 (player info on top); the entry goes under Global Orders
+local function placeEntry(menu, frame, numcolumns)
+  et.row = nil
+  local ftable = frame.content[#frame.content]
+  if not (ftable and ftable.type == "table" and ftable.numcolumns == numcolumns) then
+    et.Error("sidebar table not found, no entry added")
+    return
+  end
+  local rows = ftable.rows
+  local pos = #rows + 1
+  for i, row in ipairs(rows) do
+    local cell = row[1]
+    if cell.type == "button" and cell.properties.helpOverlayID == "playerinfo_sidebar_globalorders" then
+      pos = i + 1
+      break
+    end
+  end
+  local width = menu.sideBarWidth
+  local row = ftable:addRow(true, { fixed = true, bgColor = Color["row_background_blue"] })
+  row[1]:createButton({ active = true, height = width, bgColor = (menu.mode == et.mode) and Color["row_background_selected"] or Color["row_title_background"], mouseOverText = et.Text(1) }):setIcon(et.icon)
+  row[1].handlers.onClick = function() return menu.buttonTogglePlayerInfo(et.mode) end
+  -- helper keeps the rows in creation order: move ours up and renumber the rest
+  table.remove(rows)
+  table.insert(rows, pos, row)
+  for i = pos, #rows do
+    rows[i].index = i
+  end
+  et.row = pos
+  et.Debug("sidebar entry placed at row %d of %d", pos, #rows)
+end
+
+local function sameColor(a, b)
+  return a.r == b.r and a.g == b.g and a.b == b.b and a.a == b.a
+end
+
+-- vanilla colours and selects its sidebar rows by their place in its own list, which lacks ours: the rows under ours sit one lower
+local function shiftedCall(menu, fn, ...)
+  local pos, tableId = et.row, menu.mainTable
+  if not (pos and tableId) then
+    return fn(...)
+  end
+  local updateButtonColor = Helper.updateButtonColor
+  local selected, cleared
+  Helper.updateButtonColor = function(id, row, col, color, ...)
+    if id == tableId and type(row) == "number" and row >= pos then
+      row = row + 1
+      if sameColor(color, Color["row_background_selected"]) then
+        selected = row
+      else
+        cleared = row
+      end
+    end
+    return updateButtonColor(id, row, col, color, ...)
+  end
+  local ok, result = pcall(fn, ...)
+  Helper.updateButtonColor = updateButtonColor
+  if not ok then
+    error(result)
+  end
+  -- vanilla's own SelectRow went one row too high: the opened entry, or the closed one when nothing is open
+  local row = (menu.mode == nil) and cleared or ((menu.mode ~= et.mode) and selected or nil)
+  if row then
+    SelectRow(tableId, row)
+  end
+  return result
+end
+
 function et.InstallWraps(menu)
   local createLeftBar = menu.createLeftBar
-  menu.createLeftBar = function(frame, ...)
-    -- vanilla shrinks the buttons to the height left under the player info; reserving our two rows there makes them fit too
-    local playerInfoHeight = menu.playerInfoHeight
-    menu.playerInfoHeight = playerInfoHeight + 1.25 * Helper.scaleX(Helper.sidebarWidth) + 2 * Helper.borderSize
-    local ok, err = pcall(createLeftBar, frame, ...)
-    menu.playerInfoHeight = playerInfoHeight
-    if not ok then
-      error(err)
+  if createLeftBar then
+    menu.createLeftBar = function(frame, ...)
+      -- vanilla shrinks the buttons to the height left under the player info; reserving our row there makes them fit too
+      local playerInfoHeight = menu.playerInfoHeight
+      menu.playerInfoHeight = playerInfoHeight + Helper.scaleX(Helper.sidebarWidth) + Helper.borderSize
+      local ok, err = pcall(createLeftBar, frame, ...)
+      menu.playerInfoHeight = playerInfoHeight
+      if not ok then
+        error(err)
+      end
+      placeEntry(menu, frame, 1)
     end
-
-    local ftable = frame.content[#frame.content]
-    if not (ftable and ftable.type == "table" and ftable.numcolumns == 1) then
-      et.Error("sidebar table not found, no entry added")
-      return
+  else
+    local createPlayerInfo = menu.createPlayerInfo
+    menu.createPlayerInfo = function(frame, ...)
+      createPlayerInfo(frame, ...)
+      placeEntry(menu, frame, 2)
     end
-    local width = menu.sideBarWidth
-    local row = ftable:addRow(false, { fixed = true, bgColor = Color["row_background_blue"] })
-    row[1]:createIcon("mapst_seperator_line", { width = width, height = width / 4 })
-    row = ftable:addRow(true, { fixed = true, bgColor = Color["row_background_blue"] })
-    row[1]:createButton({ active = true, height = width, bgColor = (menu.mode == et.mode) and Color["row_background_selected"] or Color["row_title_background"], mouseOverText = et.Text(1) }):setIcon(et.icon)
-    row[1].handlers.onClick = function() return menu.buttonTogglePlayerInfo(et.mode) end
-    et.row = #ftable.rows
-    et.Debug("sidebar entry appended at row %d", et.row)
   end
 
   local buttonTogglePlayerInfo = menu.buttonTogglePlayerInfo
   menu.buttonTogglePlayerInfo = function(...)
     local wasOurs = menu.mode == et.mode
-    local result = buttonTogglePlayerInfo(...)
+    local result = shiftedCall(menu, buttonTogglePlayerInfo, ...)
     markOwnButton(menu, wasOurs)
     return result
   end
@@ -1731,7 +1948,7 @@ function et.InstallWraps(menu)
   local deactivatePlayerInfo = menu.deactivatePlayerInfo
   menu.deactivatePlayerInfo = function(...)
     local wasOurs = menu.mode == et.mode
-    local result = deactivatePlayerInfo(...)
+    local result = shiftedCall(menu, deactivatePlayerInfo, ...)
     markOwnButton(menu, wasOurs)
     return result
   end

@@ -76,17 +76,25 @@
       <t id="170">Replace the rules of this game: %s</t>
       <t id="171">Replace the rules of this game: %s?</t>
       <t id="172">%s deleted</t>
-      <t id="173">Loads the ticked items. The rules that only this game has stay as they are.</t>
-      <t id="174">Loads the ticked items as Load does, then deletes the ticked rules that only this game has. Stations and ships that use a deleted rule go back to the default.</t>
+      <t id="173">Loads the ticked items. The rules and defaults that only this game has stay as they are.</t>
+      <t id="174">Loads the ticked items as Load does, then clears the ticked defaults and deletes the ticked rules that only this game has. Stations and ships that use a deleted rule go back to the default.</t>
       <t id="175">No rule of the template is aimed at this rule. Replace deletes it while it is ticked; Load keeps it.</t>
       <t id="176">Replaced: %s.</t>
+      <t id="177">Cleared by Replace</t>
+      <t id="178">The template sets no rule for this default. Replace clears it while it is ticked; Load keeps it.</t>
+      <t id="179">%s defaults cleared</t>
+      <t id="180">These defaults lose their rule and end up unset: %s.</t>
+      <t id="181">Every rule and default of this template is already in this game. Replace can still delete the rules and clear the defaults that only this game has.</t>
+      <t id="182">This template holds no rules. Nothing to load.</t>
+      <t id="183">This game has no rules. Nothing to save.</t>
+      <t id="184">Kept</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">No templates yet. Press "Save the rules of this game" to make the first one.</t>
       <t id="1001">Select a template on the left to see what it holds and to load it.</t>
       <t id="1002">Loaded: %s.</t>
-      <t id="1003">Saved: %s trade rules, %s blacklists, %s fire authorisation overrides, %s defaults.</t>
-      <t id="1004">%s factions or sectors unknown in this game were left out.</t>
+      <t id="1003">Saved. Trade rules: %s, blacklists: %s, fire authorisation overrides: %s, defaults: %s.</t>
+      <t id="1004">Factions or sectors left out as unknown in this game: %s.</t>
       <t id="1005">Every rule and default of this template is already in this game. Nothing to load.</t>
 
       <!-- Section: Templates (90100) -->

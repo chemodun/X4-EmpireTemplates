@@ -76,17 +76,25 @@
       <t id="170">Reemplazar las reglas de esta partida: %s</t>
       <t id="171">¿Reemplazar las reglas de esta partida: %s?</t>
       <t id="172">%s eliminadas</t>
-      <t id="173">Carga los elementos marcados. Las reglas que solo tiene esta partida se quedan como están.</t>
-      <t id="174">Carga los elementos marcados igual que Cargar y después elimina las reglas marcadas que solo tiene esta partida. Las estaciones y naves que usan una regla eliminada vuelven a la regla por defecto.</t>
+      <t id="173">Carga los elementos marcados. Las reglas y los valores por defecto que solo tiene esta partida se quedan como están.</t>
+      <t id="174">Carga los elementos marcados igual que Cargar y después quita los valores por defecto marcados y elimina las reglas marcadas que solo tiene esta partida. Las estaciones y naves que usan una regla eliminada vuelven a la regla por defecto.</t>
       <t id="175">Ninguna regla de la plantilla apunta a esta regla. Reemplazar la elimina mientras esté marcada; Cargar la conserva.</t>
       <t id="176">Reemplazado: %s.</t>
+      <t id="177">Quitado al reemplazar</t>
+      <t id="178">La plantilla no fija ninguna regla para este valor por defecto. Reemplazar lo quita mientras esté marcado; Cargar lo conserva.</t>
+      <t id="179">%s valores por defecto quitados</t>
+      <t id="180">Estos valores por defecto pierden su regla y quedan sin establecer: %s.</t>
+      <t id="181">Todas las reglas y valores por defecto de esta plantilla ya están en esta partida. Reemplazar aún puede eliminar las reglas y quitar los valores por defecto que solo tiene esta partida.</t>
+      <t id="182">Esta plantilla no contiene reglas. Nada que cargar.</t>
+      <t id="183">Esta partida no tiene reglas. Nada que guardar.</t>
+      <t id="184">Se conserva</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Todavía no hay plantillas. Pulsa "Guardar las reglas de esta partida" para crear la primera.</t>
       <t id="1001">Selecciona una plantilla a la izquierda para ver qué contiene y cargarla.</t>
       <t id="1002">Cargado: %s.</t>
-      <t id="1003">Guardado: %s leyes de comercio, %s listas negras, %s anulaciones de autorización para abrir fuego, %s valores por defecto.</t>
-      <t id="1004">Se omitieron %s facciones o sectores desconocidos en esta partida.</t>
+      <t id="1003">Guardado. Leyes de comercio: %s, listas negras: %s, anulaciones de autorización para abrir fuego: %s, valores por defecto: %s.</t>
+      <t id="1004">Facciones o sectores desconocidos en esta partida que se omitieron: %s.</t>
       <t id="1005">Todas las reglas y valores por defecto de esta plantilla ya están en esta partida. Nada que cargar.</t>
 
       <!-- Section: Templates (90100) -->

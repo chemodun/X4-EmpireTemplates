@@ -4,7 +4,7 @@
   name="Empire Templates"
   author="Chem O`Dun"
   version="100"
-  date="2026-12-16"
+  date="2026-12-18"
   save="false"
   sync="false"
   enabled="true"
@@ -57,10 +57,11 @@
   <!-- Ukrainian -->
   <text language="380"
     description="Зберігає правила торгівлі, чорні списки та перевизначення дозволу на відкриття вогню гравця як шаблон і завантажує їх, повністю або частково, в іншому ігровому старті."></text>
-  <dependency version="900"></dependency>
+  <dependency version="800"></dependency>
   <dependency id="ws_2042901274" optional="false" name="SirNukes Mod Support APIs" version="195"></dependency>
   <dependency id="ws_3715253556" optional="false" name="Options Helper" version="110"></dependency>
   <dependency id="ws_3770927339" optional="false" name="Print Extension List" version="100"></dependency>
   <dependency id="ws_3823580916" optional="false" name="Lua Log API" version="100"></dependency>
   <dependency id="kuerteeUIExtensionsAndHUD" optional="true" name="kuertee UI Extensions and HUD"></dependency>
+  <dependency id="ws_3477279743" optional="true" name="UI Extensions and HUD"></dependency>
 </content>

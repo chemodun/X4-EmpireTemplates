@@ -76,10 +76,18 @@
       <t id="170">Zastąp zasady tej gry: %s</t>
       <t id="171">Zastąpić zasady tej gry: %s?</t>
       <t id="172">usunięto: %s</t>
-      <t id="173">Wczytuje zaznaczone pozycje. Zasady, które ma tylko ta gra, pozostają bez zmian.</t>
-      <t id="174">Wczytuje zaznaczone pozycje jak Wczytaj, a następnie usuwa zaznaczone zasady, które ma tylko ta gra. Stacje i statki używające usuniętej zasady wracają do domyślnej.</t>
+      <t id="173">Wczytuje zaznaczone pozycje. Zasady i ustawienia domyślne, które ma tylko ta gra, pozostają bez zmian.</t>
+      <t id="174">Wczytuje zaznaczone pozycje jak Wczytaj, a następnie czyści zaznaczone ustawienia domyślne i usuwa zaznaczone zasady, które ma tylko ta gra. Stacje i statki używające usuniętej zasady wracają do domyślnej.</t>
       <t id="175">Żadna zasada szablonu nie jest skierowana do tej zasady. Zastąp usuwa ją, dopóki jest zaznaczona; Wczytaj ją zachowuje.</t>
       <t id="176">Zastąpiono: %s.</t>
+      <t id="177">Wyczyści je Zastąp</t>
+      <t id="178">Szablon nie ustawia żadnej zasady dla tego ustawienia domyślnego. Zastąp czyści je, dopóki jest zaznaczone; Wczytaj je zachowuje.</t>
+      <t id="179">wyczyszczono domyślnych: %s</t>
+      <t id="180">Te ustawienia domyślne tracą swoją zasadę i pozostaną nieustawione: %s.</t>
+      <t id="181">Każda zasada i ustawienie domyślne tego szablonu jest już w tej grze. Zastąp może jednak usunąć zasady i wyczyścić ustawienia domyślne, które ma tylko ta gra.</t>
+      <t id="182">Ten szablon nie zawiera żadnych zasad. Nie ma nic do wczytania.</t>
+      <t id="183">Ta gra nie ma żadnych zasad. Nie ma nic do zapisania.</t>
+      <t id="184">Zachowane</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Brak szablonów. Naciśnij "Zapisz zasady tej gry", aby utworzyć pierwszy.</t>

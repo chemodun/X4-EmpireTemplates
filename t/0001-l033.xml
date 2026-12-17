@@ -76,17 +76,25 @@
       <t id="170">Remplacer les règles de cette partie : %s</t>
       <t id="171">Remplacer les règles de cette partie : %s ?</t>
       <t id="172">%s supprimés</t>
-      <t id="173">Charge les éléments cochés. Les règles que seule cette partie possède restent telles quelles.</t>
-      <t id="174">Charge les éléments cochés comme Charger, puis supprime les règles cochées que seule cette partie possède. Les stations et les vaisseaux qui utilisent une règle supprimée reviennent au réglage par défaut.</t>
+      <t id="173">Charge les éléments cochés. Les règles et les défauts que seule cette partie possède restent tels quels.</t>
+      <t id="174">Charge les éléments cochés comme Charger, puis efface les défauts cochés et supprime les règles cochées que seule cette partie possède. Les stations et les vaisseaux qui utilisent une règle supprimée reviennent au réglage par défaut.</t>
       <t id="175">Aucune règle du modèle ne vise cette règle. Remplacer la supprime tant qu'elle est cochée ; Charger la conserve.</t>
       <t id="176">Remplacé : %s.</t>
+      <t id="177">Effacé par Remplacer</t>
+      <t id="178">Le modèle ne définit aucune règle pour ce défaut. Remplacer l'efface tant qu'il est coché ; Charger le conserve.</t>
+      <t id="179">%s défauts effacés</t>
+      <t id="180">Ces défauts perdent leur règle et restent non définis : %s.</t>
+      <t id="181">Chaque règle et chaque défaut de ce modèle est déjà dans cette partie. Remplacer peut encore supprimer les règles et effacer les défauts que seule cette partie possède.</t>
+      <t id="182">Ce modèle ne contient aucune règle. Rien à charger.</t>
+      <t id="183">Cette partie n'a aucune règle. Rien à sauver.</t>
+      <t id="184">Conservé</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Aucun modèle pour l'instant. Appuyez sur "Sauver les règles de cette partie" pour créer le premier.</t>
       <t id="1001">Sélectionnez un modèle à gauche pour voir ce qu'il contient et le charger.</t>
       <t id="1002">Chargé : %s.</t>
-      <t id="1003">Sauvé : %s règles commerciales, %s listes noires, %s ordres forcés d'ouvrir le feu, %s défauts.</t>
-      <t id="1004">%s factions ou secteurs inconnus dans cette partie ont été laissés de côté.</t>
+      <t id="1003">Sauvé. Règles commerciales : %s, listes noires : %s, ordres forcés d'ouvrir le feu : %s, défauts : %s.</t>
+      <t id="1004">Factions ou secteurs inconnus dans cette partie, laissés de côté : %s.</t>
       <t id="1005">Chaque règle et chaque défaut de ce modèle est déjà dans cette partie. Rien à charger.</t>
 
       <!-- Section: Templates (90100) -->

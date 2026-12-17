@@ -76,17 +76,25 @@
       <t id="170">Die Regeln dieses Spiels ersetzen: %s</t>
       <t id="171">Die Regeln dieses Spiels ersetzen: %s?</t>
       <t id="172">%s gelöscht</t>
-      <t id="173">Lädt die markierten Elemente. Die Regeln, die nur dieses Spiel hat, bleiben unverändert.</t>
-      <t id="174">Lädt die markierten Elemente wie Laden und löscht dann die markierten Regeln, die nur dieses Spiel hat. Stationen und Schiffe, die eine gelöschte Regel nutzen, kehren zum Standard zurück.</t>
+      <t id="173">Lädt die markierten Elemente. Die Regeln und Standards, die nur dieses Spiel hat, bleiben unverändert.</t>
+      <t id="174">Lädt die markierten Elemente wie Laden, hebt dann die markierten Standards auf und löscht die markierten Regeln, die nur dieses Spiel hat. Stationen und Schiffe, die eine gelöschte Regel nutzen, kehren zum Standard zurück.</t>
       <t id="175">Keine Regel der Vorlage zielt auf diese Regel. Ersetzen löscht sie, solange sie markiert ist; Laden behält sie.</t>
       <t id="176">Ersetzt: %s.</t>
+      <t id="177">Wird durch Ersetzen aufgehoben</t>
+      <t id="178">Die Vorlage legt für diesen Standard keine Regel fest. Ersetzen hebt ihn auf, solange er markiert ist; Laden behält ihn.</t>
+      <t id="179">%s Standards aufgehoben</t>
+      <t id="180">Diese Standards verlieren ihre Regel und bleiben unbesetzt: %s.</t>
+      <t id="181">Jede Regel und jeder Standard dieser Vorlage ist bereits in diesem Spiel vorhanden. Ersetzen kann trotzdem die Regeln löschen und die Standards aufheben, die nur dieses Spiel hat.</t>
+      <t id="182">Diese Vorlage enthält keine Regeln. Nichts zu laden.</t>
+      <t id="183">Dieses Spiel hat keine Regeln. Nichts zu speichern.</t>
+      <t id="184">Bleibt</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Noch keine Vorlagen. Drücke "Regeln dieses Spiels speichern", um die erste zu erstellen.</t>
       <t id="1001">Wähle links eine Vorlage aus, um zu sehen, was sie enthält, und um sie zu laden.</t>
       <t id="1002">Geladen: %s.</t>
-      <t id="1003">Gespeichert: %s Handelsregeln, %s Sperrlisten, %s Überbrückungen der Feuerfreigabeautorisierung, %s Standards.</t>
-      <t id="1004">%s Fraktionen oder Sektoren, die in diesem Spiel unbekannt sind, wurden ausgelassen.</t>
+      <t id="1003">Gespeichert. Handelsregeln: %s, Sperrlisten: %s, Überbrückungen der Feuerfreigabeautorisierung: %s, Standards: %s.</t>
+      <t id="1004">Ausgelassene Fraktionen oder Sektoren, die in diesem Spiel unbekannt sind: %s.</t>
       <t id="1005">Jede Regel und jeder Standard dieser Vorlage ist bereits in diesem Spiel vorhanden. Nichts zu laden.</t>
 
       <!-- Section: Templates (90100) -->

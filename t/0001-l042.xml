@@ -76,17 +76,25 @@
       <t id="170">Nahradit pravidla této hry: %s</t>
       <t id="171">Nahradit pravidla této hry: %s?</t>
       <t id="172">%s smazáno</t>
-      <t id="173">Nahraje zaškrtnuté položky. Pravidla, která má jen tato hra, zůstanou beze změny.</t>
-      <t id="174">Nahraje zaškrtnuté položky jako Nahrát a pak smaže zaškrtnutá pravidla, která má jen tato hra. Stanice a lodě, které smazané pravidlo používají, se vrátí k výchozímu.</t>
+      <t id="173">Nahraje zaškrtnuté položky. Pravidla a výchozí nastavení, která má jen tato hra, zůstanou beze změny.</t>
+      <t id="174">Nahraje zaškrtnuté položky jako Nahrát, pak zruší zaškrtnutá výchozí nastavení a smaže zaškrtnutá pravidla, která má jen tato hra. Stanice a lodě, které smazané pravidlo používají, se vrátí k výchozímu.</t>
       <t id="175">Na toto pravidlo nemíří žádné pravidlo šablony. Nahradit ho smaže, dokud je zaškrtnuté; Nahrát ho ponechá.</t>
       <t id="176">Nahrazeno: %s.</t>
+      <t id="177">Zruší Nahradit</t>
+      <t id="178">Šablona pro toto výchozí nastavení nemá žádné pravidlo. Nahradit ho zruší, dokud je zaškrtnuté; Nahrát ho ponechá.</t>
+      <t id="179">%s výchozích zrušeno</t>
+      <t id="180">Tato výchozí nastavení přijdou o své pravidlo a zůstanou nenastavená: %s.</t>
+      <t id="181">Každé pravidlo a výchozí nastavení této šablony už v této hře je. Nahradit ale může smazat pravidla a zrušit výchozí nastavení, která má jen tato hra.</t>
+      <t id="182">Tato šablona neobsahuje žádná pravidla. Není co nahrát.</t>
+      <t id="183">Tato hra nemá žádná pravidla. Není co uložit.</t>
+      <t id="184">Ponecháno</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Zatím žádné šablony. Stisknutím "Uložit pravidla této hry" vytvoříte první.</t>
       <t id="1001">Vyberte vlevo šablonu, abyste viděli, co obsahuje, a mohli ji nahrát.</t>
       <t id="1002">Nahráno: %s.</t>
-      <t id="1003">Uloženo: %s pravidel obchodování, %s černých listin, %s přepsání oprávnění palby, %s výchozích.</t>
-      <t id="1004">%s frakcí nebo oblastí neznámých v této hře bylo vynecháno.</t>
+      <t id="1003">Uloženo. Pravidla obchodování: %s, černé listiny: %s, přepsání oprávnění palby: %s, výchozí: %s.</t>
+      <t id="1004">Vynechané frakce nebo oblasti neznámé v této hře: %s.</t>
       <t id="1005">Každé pravidlo a výchozí nastavení této šablony už v této hře je. Není co nahrát.</t>
 
       <!-- Section: Templates (90100) -->

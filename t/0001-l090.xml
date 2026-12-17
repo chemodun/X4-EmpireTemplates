@@ -76,10 +76,18 @@
       <t id="170">Bu oyunun kurallarını değiştir: %s</t>
       <t id="171">Bu oyunun kurallarını değiştir: %s?</t>
       <t id="172">%s silindi</t>
-      <t id="173">İşaretli öğeleri yükler. Yalnızca bu oyunda olan kurallar olduğu gibi kalır.</t>
-      <t id="174">İşaretli öğeleri Yükle gibi yükler, ardından yalnızca bu oyunda olan işaretli kuralları siler. Silinen bir kuralı kullanan istasyonlar ve gemiler varsayılana döner.</t>
+      <t id="173">İşaretli öğeleri yükler. Yalnızca bu oyunda olan kurallar ve varsayılanlar olduğu gibi kalır.</t>
+      <t id="174">İşaretli öğeleri Yükle gibi yükler, ardından yalnızca bu oyunda olan işaretli varsayılanları kaldırır ve işaretli kuralları siler. Silinen bir kuralı kullanan istasyonlar ve gemiler varsayılana döner.</t>
       <t id="175">Şablonun hiçbir kuralı bu kurala yönelik değil. İşaretli olduğu sürece Değiştir onu siler; Yükle korur.</t>
       <t id="176">Değiştirildi: %s.</t>
+      <t id="177">Değiştir ile kaldırılır</t>
+      <t id="178">Şablon bu varsayılan için kural belirlemiyor. İşaretli olduğu sürece Değiştir onu kaldırır; Yükle korur.</t>
+      <t id="179">%s varsayılan kaldırıldı</t>
+      <t id="180">Bu varsayılanlar kurallarını kaybeder ve ayarsız kalır: %s.</t>
+      <t id="181">Bu şablonun her kuralı ve varsayılanı zaten bu oyunda var. Değiştir yine de yalnızca bu oyunda olan kuralları silebilir ve varsayılanları kaldırabilir.</t>
+      <t id="182">Bu şablonda kural yok. Yüklenecek bir şey yok.</t>
+      <t id="183">Bu oyunda kural yok. Kaydedilecek bir şey yok.</t>
+      <t id="184">Korunur</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Henüz şablon yok. İlkini oluşturmak için "Bu oyunun kurallarını kaydet" düğmesine basın.</t>
