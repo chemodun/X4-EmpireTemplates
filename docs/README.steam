@@ -10,6 +10,7 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 [*] [b]Available in every game[/b]: templates are stored outside the saves, in [b]uidata.xml[/b], so a template saved in one game is listed in every other game, new or old.
 [*] [b]Compare before loading[/b]: each rule of a template is shown as [b]New[/b], [b]Identical[/b] or [b]Different[/b] against the rules of the current game; the values of both rules show in the mouseover or in rows under the rule.
 [*] [b]Load in full or in part[/b]: tick the rules and the defaults to load; nothing else is touched.
+[*] [b]Load or Replace[/b]: [b]Load[/b] keeps the rules that only this game has, [b]Replace[/b] also deletes the ticked ones, so the game ends up with the rules of the template.
 [*] [b]Your choice for a rule the game already has[/b]: [b]Overwrite[/b], [b]Merge[/b] or [b]Add as a copy[/b], per rule or for a whole group at once.
 [*] [b]Any target rule[/b]: a template rule can go into any rule of the game of the same kind, not only into the one with the same name.
 [*] [b]Grouped list[/b]: the templates are listed per game, each game as a row that expands to its templates.
@@ -21,7 +22,7 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 [*] Only the newest autosaves of a game are kept: 1, 5 or 10. Manually saved templates are never removed by an autosave.
 [*] A template holds trade rules, blacklists, fire authorisation overrides and their defaults only. The other Player Info settings are not saved.
 [*] A faction or a sector that the game does not have is left out of a loaded rule; a message says how many were left out.
-[*] Loading never removes a rule from the game.
+[*] [b]Load[/b] never removes a rule from the game. [b]Replace[/b] deletes only the ticked rules marked [b]Only in this game[/b].
 [*] Templates are stored in [b]uidata.xml[/b], the file of the game's UI settings in the user's X4 folder, not in a save.
 [/list]
 [h2][b]Requirements[/b][/h2]
@@ -106,14 +107,14 @@ A check compares the rules of the game with its newest template, saved manually 
 [*] Read the list on the right: every rule of the template, grouped as trade rules, blacklists and fire authorisation overrides.
 [*] Tick what to load. Rules that are [b]New[/b] or [b]Different[/b] are ticked from the start; the tick of a group title switches the whole group.
 [*] For each [b]Different[/b] rule choose under [b]On load[/b] what happens to the rule of the game.
-[*] Press [b]Load the ticked items into this game[/b]. The button shows how many items are ticked, and the confirmation counts the rules created, overwritten and merged and the defaults set.
+[*] Press [b]Load the ticked items into this game[/b], or [b]Replace the rules of this game[/b] to load the same and then delete the ticked rules that only this game has. Each button shows how many items it changes, and the confirmation counts the rules created, overwritten, merged and deleted and the defaults set.
 [/list]
 The columns of a rule row:
 [list]
 [*] [b]Rule in the template[/b] - the name of the rule. The mouseover lists what the rule holds.
 [*] [b]Rule of this game[/b] - where the template rule goes: [b]Create a new rule[/b], or any rule of the same kind this game already has. Rules with the same name are paired from the start.
-[*] [b]Compared[/b] - [b]New[/b]: the game has no such rule, the mouseover lists what the template rule holds; [b]Identical[/b]: the two rules hold the same; [b]Different[/b]: the mouseover lists what each of the two rules holds, then what only the template holds and what only this game holds. The [b]+[/b] button before [b]New[/b] or [b]Different[/b] opens one row per setting under the rule: the template's value under [b]Rule in the template[/b], this game's value under [b]Rule of this game[/b], and the values that differ in orange.
-[*] [b]On load[/b] - what the load does with the row: [b]Create[/b], [b]Nothing to load[/b], [b]Skip[/b] for an unticked row, or your choice for a [b]Different[/b] rule.
+[*] [b]Compared[/b] - [b]New[/b]: the game has no such rule, the mouseover lists what the template rule holds; [b]Identical[/b]: the two rules hold the same; [b]Different[/b]: the mouseover lists what each of the two rules holds, then what only the template holds and what only this game holds. The [b]+[/b] button before [b]New[/b] or [b]Different[/b] opens one row per setting under the rule: the template's value under [b]Rule in the template[/b], this game's value under [b]Rule of this game[/b], and the values that differ in orange. [b]Only in this game[/b] marks a rule of this game that no template rule goes into; these rules are listed at the end of their group.
+[*] [b]On load[/b] - what the load does with the row: [b]Create[/b], [b]Nothing to load[/b], [b]Skip[/b] for an unticked row, or your choice for a [b]Different[/b] rule. For a rule only in this game: [b]Deleted by Replace[/b] while it is ticked, [b]Kept[/b] otherwise; [b]Load[/b] keeps it either way.
 [/list]
 [img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/compare.png[/img]
 
@@ -123,6 +124,7 @@ In the example a template of the Emergence game is opened in another game:
 [*] [b]Trade Rule: Allies Only[/b] is [b]Different[/b] and opened with [b]+[/b]: [b]Restrict all factions[/b] is the same in both rules, the faction lists differ and show in orange. The mouseover lists the factions of both rules, then the factions only the template holds and the factions only this game holds.
 [*] [b]Trade Rule: No Pirates[/b] is [b]New[/b]: the load creates it.
 [*] [b]Default for Station Trades[/b] is held by another rule in this game: the load sets it for [b]Trade Rule: Allies Only[/b].
+[*] [b]Trade Rule: Others Only[/b], [b]Everyone[/b] and [b]Nobody[/b] are only in this game: [b]Load[/b] keeps them, [b]Replace[/b] deletes them.
 [/list]
 The choices for a [b]Different[/b] rule:
 [list]
@@ -135,6 +137,14 @@ When two or more rules of a group are [b]Different[/b], the group title offers o
 [img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/load.png[/img]
 
 In the example [b]Trade Rule: Allies Only[/b] is merged and gets three factions, [b]Blacklist Trade: Min only[/b] is overwritten, [b]Fire Override: Spare Civilians[/b] is added as a copy, and the confirmation sums the load up.
+
+[h2]Replace[/h2]
+
+[b]Replace[/b] does what [b]Load[/b] does, then deletes the rules ticked as [b]Only in this game[/b]. Untick one to keep it. Stations and ships that use a deleted rule go back to the default, as when a rule is deleted in the Player Info menu, and a default that a deleted rule held is no longer set unless the load sets it.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/replace.png[/img]
+
+In the example four trade rules and five blacklists exist only in this game, and all of them are ticked. [b]Default for Station Trades[/b] is unticked, so the load leaves it alone; its current holder, [b]Trade Rule: Everyone[/b], is deleted, so after the replace the default is no longer set.
 
 [h2]Defaults[/h2]
 
