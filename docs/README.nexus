@@ -1,0 +1,188 @@
+[size=4][u]Empire Templates[/u][/size]
+
+Save the trade rules, blacklists and fire authorisation overrides of one game as a template and load them, in full or in part, in any other game of yours.
+
+[size=3][u][b]Features[/b][/u][/size]
+[list]
+[*] [b]Templates of your rules[/b]: one press saves every trade rule, blacklist and fire authorisation override of the current game, together with the defaults set for them.
+[*] [b]Several templates per game[/b]: every save is a new template with its own date and game time, so an earlier state of the rules stays available.
+[*] [b]Autosave[/b]: every chosen number of minutes. A template is written only when the rules have changed since the newest one.
+[*] [b]Available in every game[/b]: templates are stored outside the saves, in [b]uidata.xml[/b], so a template saved in one game is listed in every other game, new or old.
+[*] [b]Compare before loading[/b]: each rule of a template is shown as [b]New[/b], [b]Identical[/b] or [b]Different[/b] against the rules of the current game, with the details in the mouseover.
+[*] [b]Load in full or in part[/b]: tick the rules and the defaults to load; nothing else is touched.
+[*] [b]Your choice for a rule the game already has[/b]: [b]Overwrite[/b], [b]Merge[/b] or [b]Add as a copy[/b], per rule or for a whole group at once.
+[*] [b]Any target rule[/b]: a template rule can go into any rule of the game of the same kind, not only into the one with the same name.
+[*] [b]Grouped list[/b]: the templates are listed per game, each game as a row that expands to its templates.
+[*] A new [b]Empire Templates[/b] page in the Player Info sidebar, with or without UI Extensions installed.
+[/list]
+[size=3][u][b]Limitations[/b][/u][/size]
+[list]
+[*] A game holds a limited number of manually saved templates, 5 by default and 10 at most. When the limit is reached, saving is blocked until one of them is deleted.
+[*] Only the newest autosaves of a game are kept: 1, 5 or 10. Manually saved templates are never removed by an autosave.
+[*] A template holds trade rules, blacklists, fire authorisation overrides and their defaults only. The other Player Info settings are not saved.
+[*] A faction or a sector that the game does not have is left out of a loaded rule; a message says how many were left out.
+[*] Loading never removes a rule from the game.
+[*] Templates are stored in [b]uidata.xml[/b], the file of the game's UI settings in the user's X4 folder, not in a save.
+[/list]
+[size=3][u][b]Requirements[/b][/u][/size]
+[list]
+[*] [b]X4: Foundations[/b]: Version [b]9.00[/b] or higher.
+[*] [b]Mod Support APIs[/b]: Version [b]1.95[/b] or higher by [url=https://next.nexusmods.com/profile/sirnukes?gameId=2659]SirNukes[/url].
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2042901274]SirNukes Mod Support APIs[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/503]Mod Support APIs[/url]
+[/list]
+[*] [b]Options Helper[/b]: Version [b]1.10[/b] or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url].
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3715253556]Options Helper[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2089]Options Helper[/url]
+[/list]
+[*] [b]Print Extension List[/b]: Version [b]1.00[/b] or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url].
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3770927339]Print Extension List[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2191]Print Extension List[/url]
+[/list]
+[*] [b]Lua Log API[/b]: Version [b]1.00[/b] or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url].
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3823580916]Lua Log API[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2473]Lua Log API[/url]
+[/list]
+[/list]
+Optional:
+[list]
+[*] [url=https://www.nexusmods.com/x4foundations/mods/552]UI Extensions and HUD[/url] by [url=https://www.nexusmods.com/profile/kuertee?gameId=2659]kuertee[/url]. The extension works with it and without it; only the place of the sidebar entry differs.
+[/list]
+[size=3][u][b]Installation[/b][/u][/size]
+
+You can download the latest version via Steam client - [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857457118]Empire Templates[/url]
+Or you can do it via the Nexus Mods - [url=https://www.nexusmods.com/x4foundations/mods/2674]Empire Templates[/url]
+
+[size=3][u][b]Save state[/b][/u][/size]
+
+[b]No[/b] (removing the extension does not break saves).
+
+[size=3][u][b]Usage[/b][/u][/size]
+
+Open the [b]Player Info[/b] menu and pick [b]Empire Templates[/b] in its left sidebar:
+[list]
+[*] [b]With UI Extensions[/b] - the entry sits right under [b]Global Orders[/b].
+[*] [b]Without UI Extensions[/b] - the entry is the last one of the sidebar.
+[/list]
+The page has two parts: the list of templates on the left, the content of the selected template on the right.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/page.png[/img]
+
+The list is grouped per game. A game row shows the game start and the pilot name, for example [b]Emergence - Nobu Johansen[/b], and the number of its templates; the button at its left expands and collapses it. The current game is marked [b](this game)[/b], listed first and expanded from the start. Each template under a game shows the date and time it was saved and the game time of that moment, the newest first.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/list.png[/img]
+
+In the example the current game and an Emergence game hold four templates each: two saved manually and two autosaves. The Save button is blocked, because the rules have not changed since the latest manually saved template.
+
+[size=3][u][i]Saving a template[/i][/u][/size]
+[list=1]
+[*] Open the page in the game whose rules you want to keep.
+[*] Press [b]Save the rules of this game[/b].
+[/list]
+What you get:
+[list]
+[*] [b]A new template[/b] - every press adds one to the current game; nothing is replaced.
+[*] [b]Its mark[/b] - the date and time of the save and the game time of that moment.
+[*] [b]No changes, no save[/b] - while the rules are the same as in the latest manually saved template of the game, the button is blocked and a line under it says so.
+[*] [b]The limit[/b] - when the game has as many manually saved templates as the [b]Manually saved templates per game[/b] option allows, the button is blocked and a line under it says so. Delete a template of the game to save again.
+[/list]
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/save_limit.png[/img]
+
+In the example the limit is set to 2: the rules have changed, but the game already holds two manually saved templates, so the button is blocked. Its two autosaves are not counted.
+
+[size=3][u][i]Autosave[/i][/u][/size]
+
+Autosave is off until the [b]Save every[/b] option is set, and it is set per game. The rules are then checked each time that many minutes of game time have passed.
+
+A check compares the rules of the game with its newest template, saved manually or automatically. Nothing is written when they hold the same; otherwise a new template is saved and marked [b](autosave)[/b] in the list. When a game has more autosaves than the [b]Autosaves kept per game[/b] option allows, the oldest ones are removed. Manually saved templates are not counted and are never removed.
+
+[size=3][u][i]Loading a template[/i][/u][/size]
+[list=1]
+[*] Open the page in another game, expand the game the template comes from and select the template. The line under its name says when it was saved, in real time and in game time.
+[*] Read the list on the right: every rule of the template, grouped as trade rules, blacklists and fire authorisation overrides.
+[*] Tick what to load. Rules that are [b]New[/b] or [b]Different[/b] are ticked from the start; the tick of a group title switches the whole group.
+[*] For each [b]Different[/b] rule choose under [b]On load[/b] what happens to the rule of the game.
+[*] Press [b]Load the ticked items into this game[/b]. The button shows how many items are ticked, and the confirmation counts the rules created, overwritten and merged and the defaults set.
+[/list]
+The columns of a rule row:
+[list]
+[*] [b]Rule in the template[/b] - the name of the rule. The mouseover lists what the rule holds.
+[*] [b]Rule of this game[/b] - where the template rule goes: [b]Create a new rule[/b], or any rule of the same kind this game already has. Rules with the same name are paired from the start.
+[*] [b]Compared[/b] - [b]New[/b]: the game has no such rule; [b]Identical[/b]: the two rules hold the same; [b]Different[/b]: the mouseover lists what only the template holds and what only this game holds.
+[*] [b]On load[/b] - what the load does with the row: [b]Create[/b], [b]Nothing to load[/b], [b]Skip[/b] for an unticked row, or your choice for a [b]Different[/b] rule.
+[/list]
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/compare.png[/img]
+
+In the example a template of the Emergence game is opened in another game:
+[list]
+[*] [b]Trade Rule: Internal Only[/b] is [b]Identical[/b] and already the default for station supply: nothing to load.
+[*] [b]Trade Rule: Allies Only[/b] is [b]Different[/b]: the mouseover lists the factions only the template holds and the factions only this game holds.
+[*] [b]Trade Rule: No Pirates[/b] is [b]New[/b]: the load creates it.
+[*] [b]Default for Station Trades[/b] is held by another rule in this game: the load sets it for [b]Trade Rule: Allies Only[/b].
+[/list]
+The choices for a [b]Different[/b] rule:
+[list]
+[*] [b]Overwrite[/b] - the rule of this game takes the content of the template rule and keeps its own name. Everything that uses the rule follows.
+[*] [b]Merge[/b] - the rule of this game keeps its content and gets the entries of the template rule it lacks. The entries are listed under the rule as lines like [b]Add faction: ...[/b] or [b]Add sector: ...[/b], each with its own tick.
+[*] [b]Add as a copy[/b] - the rule of this game stays untouched. The template rule is created next to it, with [b](template)[/b] added to its name.
+[/list]
+When two or more rules of a group are [b]Different[/b], the group title offers one choice for all of them.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/load.png[/img]
+
+In the example [b]Trade Rule: Allies Only[/b] is merged and gets three factions, [b]Blacklist Trade: Min only[/b] is overwritten, [b]Fire Override: Spare Civilians[/b] is added as a copy, and the confirmation sums the load up.
+
+[size=3][u][i]Defaults[/i][/u][/size]
+
+A rule that was a default in the saved game, for example the default trade rule for station trades, carries that default in the template. It is shown under the rule:
+[list]
+[*] [b]Default for ...[/b] - which default it is.
+[*] [b]Now: ...[/b] - the rule that holds this default in the current game, or [b]Now: not set[/b].
+[*] [b]Set as default[/b], [b]Already the default[/b] or [b]Skip[/b] - what the load does; each default has its own tick.
+[/list]
+Defaults are set after all the rules are loaded, and only for a rule that is in the game by then.
+
+[size=3][u][i]Deleting a template[/i][/u][/size]
+[list=1]
+[*] Select the template on the left. A game row is not a template: expand it and select one of its templates.
+[*] Press [b]Delete the selected template[/b] and confirm.
+[/list]
+The rules of the current game stay as they are.
+
+[size=3][u][b]Options[/b][/u][/size]
+
+An options page is available via the [b]Extension Options[/b] menu:
+[list]
+[*] [b]Manually saved templates per game[/b] - from 1 to 10, 5 by default. Saving is blocked when a game has that many.
+[*] [b]Save every[/b] - minutes of game time between two autosave checks, from 0 to 180 in steps of 10. 0, the default, switches it off.
+[*] [b]Autosaves kept per game[/b] - 1, 5 or 10; 5 by default.
+[*] [b]Debug Level[/b] - the detail of the extension's log.
+[/list]
+The options are kept in the save, so each game has its own.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-EmpireTemplates/refs/heads/main/docs/images/options.png[/img]
+
+[size=3][u][b]Credits[/b][/u][/size]
+[list]
+[*] Author: Chem O`Dun, on [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Nexus Mods[/url] and [url=https://steamcommunity.com/id/chemodun/myworkshopfiles/?appid=392160]Steam Workshop[/url]
+[*] [i]"X4: Foundations"[/i] is a trademark of [url=https://www.egosoft.com]Egosoft[/url].
+[/list]
+[size=3][u][b]Acknowledgements[/b][/u][/size]
+[list]
+[*] [url=https://www.egosoft.com]EGOSOFT[/url] - for the X series.
+[*] [url=https://www.nexusmods.com/profile/kuertee?gameId=2659]kuertee[/url] - for the UI Extensions callbacks the sidebar entry uses.
+[*] [url=https://next.nexusmods.com/profile/sirnukes?gameId=2659]SirNukes[/url] - for the Mod Support APIs that power the UI hooks.
+[/list]
+[size=3][u][b]Changelog[/b][/u][/size]
+
+[size=3][u][i][1.00] - 2026-12-??[/i][/u][/size]
+[list]
+[*] [b]Added[/b]
+[list]
+[*] Initial version.
+[/list]
+[/list]
