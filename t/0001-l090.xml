@@ -43,7 +43,7 @@
       <t id="128">Yeni kural oluştur</t>
       <t id="129">Hepsi için: %s</t>
       <t id="130">Şablon, bir oyunun ticaret kurallarını, kara listelerini ve ateş yetkisi geçersiz kılmalarını, varsayılanlarıyla birlikte, belirli bir andaki hâliyle tutar. Onu burada kaydedin, sonra herhangi bir oyununuza tamamen ya da kısmen yükleyin.</t>
-      <t id="131">Neyin yükleneceğini işaretleyin. Şablonun her kuralı yeni bir kural olur ya da bu oyunda zaten bulunan bir kurala eklenir: bunu "Bu oyunun kuralı" altından seçin. Ayrıntıları görmek için bir kural adına ya da "Farklı" üzerine gelin.</t>
+      <t id="131">Neyin yükleneceğini işaretleyin. Şablonun her kuralı yeni bir kural olur ya da bu oyunda zaten bulunan bir kurala eklenir: bunu "Bu oyunun kuralı" altından seçin. Ayrıntıları görmek için bir kural adına, "Yeni" ya da "Farklı" üzerine gelin; + değerleri kuralın altında gösterir.</t>
       <t id="132">Oluştur</t>
       <t id="133">Yüklenecek bir şey yok</t>
       <t id="134">Varsayılan yap</t>

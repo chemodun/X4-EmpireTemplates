@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Uložit pravidla této hry</t>
-      <t id="101">Tato hra již má %s ručně uložených šablon, což je limit nastavený v Možnostech rozšíření. Smažte jednu, abyste mohli uložit novou.</t>
+      <t id="101">Tato hra již má %s ručně uložených šablon, což je limit nastavený v nabídce Extension Options. Smažte jednu, abyste mohli uložit novou.</t>
       <t id="102">Smazat šablonu "%s"? Pravidla této hry zůstanou beze změny.</t>
       <t id="103">Nahrát do této hry: %s?</t>
       <t id="104">Nahrát zaškrtnuté položky do této hry: %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Vytvořit nové pravidlo</t>
       <t id="129">Pro všechny: %s</t>
       <t id="130">Šablona obsahuje obchodní pravidla, černé listiny a přepsání oprávnění palby jedné hry, včetně jejich výchozích hodnot, tak jak byly v jednom okamžiku. Uložte ji zde a pak ji nahrajte do libovolné své hry, celou nebo jen část.</t>
-      <t id="131">Zaškrtněte, co nahrát. Každé pravidlo šablony se stane novým pravidlem, nebo se vloží do pravidla, které tato hra už má: vyberte jej ve sloupci "Pravidlo této hry". Najeďte na název pravidla nebo na "Odlišné" pro podrobnosti.</t>
+      <t id="131">Zaškrtněte, co nahrát. Každé pravidlo šablony se stane novým pravidlem, nebo se vloží do pravidla, které tato hra už má: vyberte jej ve sloupci "Pravidlo této hry". Najeďte na název pravidla, na "Nové" nebo na "Odlišné" pro podrobnosti; + zobrazí hodnoty pod pravidlem.</t>
       <t id="132">Vytvořit</t>
       <t id="133">Není co nahrát</t>
       <t id="134">Nastavit jako výchozí</t>

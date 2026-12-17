@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Salvar as regras deste jogo</t>
-      <t id="101">Este jogo já tem %s modelos salvos manualmente, o limite definido nas Opções de Extensões. Apague um para salvar um novo.</t>
+      <t id="101">Este jogo já tem %s modelos salvos manualmente, o limite definido no menu Extension Options. Apague um para salvar um novo.</t>
       <t id="102">Apagar o modelo "%s"? As regras deste jogo permanecem como estão.</t>
       <t id="103">Carregar neste jogo: %s?</t>
       <t id="104">Carregar neste jogo os itens marcados: %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Criar uma nova regra</t>
       <t id="129">Para todas: %s</t>
       <t id="130">Um modelo guarda as regras de negociação, as listas negras e as alterações de autorização de ataque de um jogo, com os respectivos padrões, como estavam em um dado momento. Salve-o aqui e depois carregue-o em qualquer jogo seu, no todo ou em parte.</t>
-      <t id="131">Marque o que carregar. Cada regra do modelo se torna uma nova regra ou entra em uma regra que este jogo já tem: escolha-a em "Regra deste jogo". Aponte para o nome de uma regra ou para "Diferente" para ver os detalhes.</t>
+      <t id="131">Marque o que carregar. Cada regra do modelo se torna uma nova regra ou entra em uma regra que este jogo já tem: escolha-a em "Regra deste jogo". Aponte para o nome de uma regra, para "Nova" ou para "Diferente" para ver os detalhes; + mostra os valores abaixo da regra.</t>
       <t id="132">Criar</t>
       <t id="133">Nada a carregar</t>
       <t id="134">Definir como padrão</t>

@@ -43,7 +43,7 @@
       <t id="128">Neue Regel erstellen</t>
       <t id="129">Für alle: %s</t>
       <t id="130">Eine Vorlage enthält die Handelsregeln, Sperrlisten und Überbrückungen der Feuerfreigabeautorisierung eines Spiels samt ihren Standards, so wie sie zu einem bestimmten Zeitpunkt waren. Speichere sie hier und lade sie dann in jedem deiner Spiele, ganz oder teilweise.</t>
-      <t id="131">Markiere, was geladen werden soll. Jede Regel der Vorlage wird zu einer neuen Regel oder fließt in eine Regel ein, die dieses Spiel schon hat: Wähle sie unter "Regel dieses Spiels". Zeige auf einen Regelnamen oder auf "Unterschiedlich", um die Details zu sehen.</t>
+      <t id="131">Markiere, was geladen werden soll. Jede Regel der Vorlage wird zu einer neuen Regel oder fließt in eine Regel ein, die dieses Spiel schon hat: Wähle sie unter "Regel dieses Spiels". Zeige auf einen Regelnamen, auf "Neu" oder auf "Unterschiedlich", um die Details zu sehen; + zeigt die Werte unter der Regel.</t>
       <t id="132">Erstellen</t>
       <t id="133">Nichts zu laden</t>
       <t id="134">Als Standard setzen</t>

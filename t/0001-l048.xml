@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Zapisz zasady tej gry</t>
-      <t id="101">W tej grze jest już %s ręcznie zapisanych szablonów, czyli tyle, ile wynosi limit ustawiony w Opcjach rozszerzeń. Usuń jeden, aby zapisać nowy.</t>
+      <t id="101">W tej grze jest już %s ręcznie zapisanych szablonów, czyli tyle, ile wynosi limit ustawiony w menu Extension Options. Usuń jeden, aby zapisać nowy.</t>
       <t id="102">Usunąć szablon "%s"? Zasady tej gry pozostaną bez zmian.</t>
       <t id="103">Wczytać do tej gry: %s?</t>
       <t id="104">Wczytaj zaznaczone pozycje do tej gry: %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Utwórz nową zasadę</t>
       <t id="129">Dla wszystkich: %s</t>
       <t id="130">Szablon zawiera zasady handlu, czarne listy i nadrzędne zasady autoryzacji otwarcia ognia jednej gry, wraz z ich ustawieniami domyślnymi, w stanie z jednego momentu. Zapisz go tutaj, a potem wczytaj w dowolnej swojej grze, w całości lub w części.</t>
-      <t id="131">Zaznacz, co wczytać. Każda zasada szablonu staje się nową zasadą lub trafia do zasady, którą ta gra już ma: wybierz ją w kolumnie "Zasada tej gry". Wskaż nazwę zasady lub "Inna", aby zobaczyć szczegóły.</t>
+      <t id="131">Zaznacz, co wczytać. Każda zasada szablonu staje się nową zasadą lub trafia do zasady, którą ta gra już ma: wybierz ją w kolumnie "Zasada tej gry". Wskaż nazwę zasady, "Nowa" lub "Inna", aby zobaczyć szczegóły; + pokazuje wartości pod zasadą.</t>
       <t id="132">Utwórz</t>
       <t id="133">Nic do wczytania</t>
       <t id="134">Ustaw jako domyślną</t>

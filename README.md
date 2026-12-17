@@ -8,7 +8,7 @@ Save the trade rules, blacklists and fire authorisation overrides of one game as
 - **Several templates per game**: every save is a new template with its own date and game time, so an earlier state of the rules stays available.
 - **Autosave**: every chosen number of minutes. A template is written only when the rules have changed since the newest one.
 - **Available in every game**: templates are stored outside the saves, in `uidata.xml`, so a template saved in one game is listed in every other game, new or old.
-- **Compare before loading**: each rule of a template is shown as **New**, **Identical** or **Different** against the rules of the current game, with the details in the mouseover.
+- **Compare before loading**: each rule of a template is shown as **New**, **Identical** or **Different** against the rules of the current game; the values of both rules show in the mouseover or in rows under the rule.
 - **Load in full or in part**: tick the rules and the defaults to load; nothing else is touched.
 - **Your choice for a rule the game already has**: **Overwrite**, **Merge** or **Add as a copy**, per rule or for a whole group at once.
 - **Any target rule**: a template rule can go into any rule of the game of the same kind, not only into the one with the same name.
@@ -62,7 +62,7 @@ Open the **Player Info** menu and pick **Empire Templates** in its left sidebar:
 
 The page has two parts: the list of templates on the left, the content of the selected template on the right.
 
-![The Empire Templates page: the templates grouped per game on the left, the selected template compared with the current game on the right](docs/images/page.png)
+![The Empire Templates page: the templates grouped per game on the left, the selected template compared with the current game on the right, one Different rule opened with +](docs/images/page.png)
 
 The list is grouped per game. A game row shows the game start and the pilot name, for example **Emergence - Nobu Johansen**, and the number of its templates; the button at its left expands and collapses it. The current game is marked **(this game)**, listed first and expanded from the start. Each template under a game shows the date and time it was saved and the game time of that moment, the newest first.
 
@@ -104,15 +104,15 @@ The columns of a rule row:
 
 - **Rule in the template** - the name of the rule. The mouseover lists what the rule holds.
 - **Rule of this game** - where the template rule goes: **Create a new rule**, or any rule of the same kind this game already has. Rules with the same name are paired from the start.
-- **Compared** - **New**: the game has no such rule; **Identical**: the two rules hold the same; **Different**: the mouseover lists what only the template holds and what only this game holds.
+- **Compared** - **New**: the game has no such rule, the mouseover lists what the template rule holds; **Identical**: the two rules hold the same; **Different**: the mouseover lists what each of the two rules holds, then what only the template holds and what only this game holds. The **+** button before **New** or **Different** opens one row per setting under the rule: the template's value under **Rule in the template**, this game's value under **Rule of this game**, and the values that differ in orange.
 - **On load** - what the load does with the row: **Create**, **Nothing to load**, **Skip** for an unticked row, or your choice for a **Different** rule.
 
-![A template of another game compared with the current one, with the mouseover of a Different rule](docs/images/compare.png)
+![A template of another game compared with the current one, with the value rows and the mouseover of a Different rule](docs/images/compare.png)
 
 In the example a template of the Emergence game is opened in another game:
 
 - **Trade Rule: Internal Only** is **Identical** and already the default for station supply: nothing to load.
-- **Trade Rule: Allies Only** is **Different**: the mouseover lists the factions only the template holds and the factions only this game holds.
+- **Trade Rule: Allies Only** is **Different** and opened with **+**: **Restrict all factions** is the same in both rules, the faction lists differ and show in orange. The mouseover lists the factions of both rules, then the factions only the template holds and the factions only this game holds.
 - **Trade Rule: No Pirates** is **New**: the load creates it.
 - **Default for Station Trades** is held by another rule in this game: the load sets it for **Trade Rule: Allies Only**.
 

@@ -784,85 +784,100 @@ local function factionNamer(knownFactions)
   end
 end
 
--- what a rule holds, shown on its name
-function et.Describe(kind, rule, knownFactions)
-  local lines = {}
-  local factionName = factionNamer(knownFactions)
-  local function list(textId, ids, nameOf)
-    if #ids > 0 then
-      lines[#lines + 1] = labelled(et.Text(textId), nameList(ids, nameOf))
-    end
+local function fullNameList(ids, nameOf)
+  local names = {}
+  for i, id in ipairs(ids) do
+    names[i] = nameOf(id)
   end
-  local function switch(textId, value)
-    if value then
-      lines[#lines + 1] = labelled(ReadText(1001, textId), yesNo(true))
-    end
-  end
-
-  if kind == "traderule" then
-    switch(11020, rule.iswhitelist)
-    list(160, rule.factions, factionName)
-  elseif kind == "blacklist" then
-    switch(11043, rule.usemacrowhitelist)
-    list(161, rule.macros, sectorName)
-    switch(9153, rule.relation == "enemy")
-    switch(9152, rule.hazardous)
-    switch(11020, rule.usefactionwhitelist)
-    list(160, rule.factions, factionName)
-  else
-    for _, setting in ipairs(rule.settings) do
-      lines[#lines + 1] = labelled(factionName(setting.faction), fightSettingText(setting))
-    end
-  end
-  return #lines > 0 and table.concat(lines, "\n") or et.Text(166)
+  return #names > 0 and table.concat(names, ", ") or "-"
 end
 
--- how a template rule and the rule of this game it is aimed at differ, shown on the status
-function et.Differences(kind, rule, match, knownFactions)
-  local lines = {}
+-- each setting either rule holds, in display order: label, template value, this game's value (match nil = a new rule)
+function et.Fields(kind, rule, match, knownFactions)
+  local fields = {}
   local factionName = factionNamer(knownFactions)
-  local function lists(textId, ours, theirs, nameOf)
-    for _, side in ipairs({ { missing(ours, theirs), 162 }, { missing(theirs, ours), 163 } }) do
-      if #side[1] > 0 then
-        lines[#lines + 1] = string.format(et.Text(side[2]), et.Text(textId), nameList(side[1], nameOf))
-      end
+  local function list(textId, key, nameOf)
+    local ours, theirs = rule[key], match and match[key] or {}
+    if #ours > 0 or #theirs > 0 then
+      table.insert(fields, { label = et.Text(textId), ours = fullNameList(ours, nameOf), theirs = match and fullNameList(theirs, nameOf), differs = match and not sameList(ours, theirs), ids = { ours, theirs }, nameOf = nameOf })
     end
   end
-  local function switch(textId, ours, theirs)
-    if (ours == true) ~= (theirs == true) then
-      lines[#lines + 1] = string.format(et.Text(164), ReadText(1001, textId), yesNo(ours), yesNo(theirs))
+  local function switch(textId, read)
+    local ours, theirs = read(rule) == true, match and read(match) == true
+    if ours or theirs then
+      table.insert(fields, { label = ReadText(1001, textId), ours = yesNo(ours), theirs = match and yesNo(theirs), differs = match and ours ~= theirs })
     end
   end
 
   if kind == "traderule" then
-    switch(11020, rule.iswhitelist, match.iswhitelist)
-    lists(160, rule.factions, match.factions, factionName)
+    switch(11020, function(r) return r.iswhitelist end)
+    list(160, "factions", factionName)
   elseif kind == "blacklist" then
-    switch(11043, rule.usemacrowhitelist, match.usemacrowhitelist)
-    lists(161, rule.macros, match.macros, sectorName)
-    switch(9153, rule.relation == "enemy", match.relation == "enemy")
-    switch(9152, rule.hazardous, match.hazardous)
-    switch(11020, rule.usefactionwhitelist, match.usefactionwhitelist)
-    lists(160, rule.factions, match.factions, factionName)
+    switch(11043, function(r) return r.usemacrowhitelist end)
+    list(161, "macros", sectorName)
+    switch(9153, function(r) return r.relation == "enemy" end)
+    switch(9152, function(r) return r.hazardous end)
+    switch(11020, function(r) return r.usefactionwhitelist end)
+    list(160, "factions", factionName)
   else
     local ours, theirs, order = {}, {}, {}
     for _, setting in ipairs(rule.settings) do
       ours[setting.faction] = fightSettingText(setting)
       order[#order + 1] = setting.faction
     end
-    for _, setting in ipairs(match.settings) do
+    for _, setting in ipairs(match and match.settings or {}) do
       theirs[setting.faction] = fightSettingText(setting)
       if not ours[setting.faction] then
         order[#order + 1] = setting.faction
       end
     end
+    local default = ReadText(1001, 7762)
     for _, faction in ipairs(order) do
-      if ours[faction] ~= theirs[faction] then
-        lines[#lines + 1] = string.format(et.Text(164), factionName(faction), ours[faction] or ReadText(1001, 7762), theirs[faction] or ReadText(1001, 7762))
+      table.insert(fields, { label = factionName(faction), ours = ours[faction] or default, theirs = match and (theirs[faction] or default), differs = match and ours[faction] ~= theirs[faction] })
+    end
+  end
+  return fields
+end
+
+-- what a rule holds, shown on its name
+function et.Describe(kind, rule, knownFactions)
+  local lines = {}
+  for _, field in ipairs(et.Fields(kind, rule, nil, knownFactions)) do
+    lines[#lines + 1] = labelled(field.label, field.ids and nameList(field.ids[1], field.nameOf) or field.ours)
+  end
+  return #lines > 0 and table.concat(lines, "\n") or et.Text(166)
+end
+
+-- how a template rule and the rule of this game it is aimed at differ
+function et.Differences(kind, rule, match, knownFactions)
+  local lines = {}
+  for _, field in ipairs(et.Fields(kind, rule, match, knownFactions)) do
+    if field.differs and field.ids then
+      for _, side in ipairs({ { missing(field.ids[1], field.ids[2]), 162 }, { missing(field.ids[2], field.ids[1]), 163 } }) do
+        if #side[1] > 0 then
+          lines[#lines + 1] = string.format(et.Text(side[2]), field.label, nameList(side[1], field.nameOf))
+        end
       end
+    elseif field.differs then
+      lines[#lines + 1] = string.format(et.Text(164), field.label, field.ours, field.theirs)
     end
   end
   return table.concat(lines, "\n")
+end
+
+-- the status mouseover: a new rule's values; for a changed one both rules' values, then how they differ
+function et.StatusDetails(kind, item, knownFactions)
+  if item.status == "new" then
+    return et.Describe(kind, item.rule, knownFactions)
+  elseif item.status == "differs" then
+    local colon = ReadText(1001, 120)
+    return table.concat({
+      et.Text(117) .. colon, et.Describe(kind, item.rule, knownFactions), "",
+      et.Text(116) .. colon, et.Describe(kind, item.match, knownFactions), "",
+      et.Differences(kind, item.rule, item.match, knownFactions),
+    }, "\n")
+  end
+  return ""
 end
 
 -- what the template adds to or changes in the rule of this game; its own entries start ticked, changed switches do not
@@ -1134,8 +1149,8 @@ function et.Refresh(menu, focus, rowKey)
       et.rows[side] = { top = GetTopRow(handle.id), selected = selected, key = keys and keys[selected] }
     end
   end
-  if rowKey and et.rows.left then
-    et.rows.left.key = rowKey
+  if rowKey and et.rows[et.focus] then
+    et.rows[et.focus].key = rowKey
   end
   et.keepState = true
   menu.refreshInfoFrame()
@@ -1314,17 +1329,21 @@ local function checkBox(cell, checked, active, onClick)
   cell.handlers.onClick = function(_, value) onClick(value) end
 end
 
--- a group: title row, then per template rule its row, its merge entries and the defaults it holds in the template
-function et.AddGroup(menu, ftable, group)
+-- a group: title row, then per template rule its row, its value rows when expanded, its merge entries and the defaults it holds in the template
+function et.AddGroup(menu, ftable, group, keys)
   local kind = group.kind.key
   local inactive = Color["text_inactive"]
-  local function refresh()
-    et.Refresh(menu, "right")
+  local function refresh(key)
+    et.Refresh(menu, "right", key)
   end
-  local function tick(target)
+  local function keyRow(key)
+    keys[#ftable.rows] = key
+    return key
+  end
+  local function tick(target, key)
     return function(checked)
       target.checked = checked
-      refresh()
+      refresh(key)
     end
   end
   local active, allChecked, differs = 0, true, 0
@@ -1343,6 +1362,7 @@ function et.AddGroup(menu, ftable, group)
   end
 
   local row = ftable:addRow(true, {})
+  local groupKey = keyRow("group:" .. kind)
   checkBox(row[1], active > 0 and allChecked, active > 0, function(checked)
     for _, item in ipairs(group.items) do
       if itemActive(item) then
@@ -1352,9 +1372,9 @@ function et.AddGroup(menu, ftable, group)
     for _, default in ipairs(group.defaults) do
       default.checked = checked
     end
-    refresh()
+    refresh(groupKey)
   end)
-  row[2]:setColSpan(4):createText(ReadText(1001, group.kind.title), Helper.titleTextProperties)
+  row[2]:setColSpan(5):createText(ReadText(1001, group.kind.title), Helper.titleTextProperties)
   if differs > 1 then
     local mode, options, label = groupMode(group), modeOptions(), et.Text(126)
     for _, option in ipairs(options) do
@@ -1362,19 +1382,20 @@ function et.AddGroup(menu, ftable, group)
         label = string.format(et.Text(129), option.text)
       end
     end
-    row[6]:createDropDown(options, { startOption = (mode ~= "rule") and mode or "", textOverride = label, height = Helper.standardTextHeight })
-    row[6].handlers.onDropDownConfirmed = function(_, id)
+    row[7]:createDropDown(options, { startOption = (mode ~= "rule") and mode or "", textOverride = label, height = Helper.standardTextHeight })
+    row[7].handlers.onDropDownConfirmed = function(_, id)
       for _, item in ipairs(group.items) do
         item.action = id
       end
-      refresh()
+      refresh(groupKey)
     end
   end
 
-  for _, item in ipairs(group.items) do
+  for index, item in ipairs(group.items) do
     local loadable = itemActive(item)
     row = ftable:addRow(true, {})
-    checkBox(row[1], item.checked and loadable, loadable, tick(item))
+    local key = keyRow("rule:" .. kind .. ":" .. index)
+    checkBox(row[1], item.checked and loadable, loadable, tick(item, key))
     local name = item.rule.name
     if kind == "blacklist" then
       name = name .. " (" .. ReadText(1001, et.blacklistTypes[item.rule.type] or 9165) .. ")"
@@ -1390,63 +1411,89 @@ function et.AddGroup(menu, ftable, group)
       end
       et.SetTarget(group, item, match)
       et.UpdateDefaults(group)
-      refresh()
+      refresh(key)
     end
-    statusCell(row[5], item.status, item.status == "differs" and et.Differences(kind, item.rule, item.match, group.knownFactions))
-    if item.status == "differs" then
-      row[6]:createDropDown(modeOptions(), { startOption = item.action, active = item.checked, height = Helper.standardTextHeight })
-      row[6].handlers.onDropDownConfirmed = function(_, id)
-        item.action = id
-        refresh()
+    local showValues = item.status ~= "same"
+    if showValues then
+      row[5]:createButton({ height = Helper.standardTextHeight }):setText(item.expanded and "-" or "+", { halign = "center" })
+      row[5].handlers.onClick = function()
+        item.expanded = not item.expanded
+        refresh(key)
       end
-      if item.action == "merge" and item.checked then
-        for _, entry in ipairs(item.merge) do
-          row = ftable:addRow(true, {})
-          checkBox(row[2], entry.checked, true, tick(entry))
-          row[3]:setColSpan(4):createText(entry.label)
-        end
+    end
+    statusCell(row[6], item.status, et.StatusDetails(kind, item, group.knownFactions))
+    if item.status == "differs" then
+      row[7]:createDropDown(modeOptions(), { startOption = item.action, active = item.checked, height = Helper.standardTextHeight })
+      row[7].handlers.onDropDownConfirmed = function(_, id)
+        item.action = id
+        refresh(key)
       end
     elseif item.status == "new" then
-      row[6]:createText(et.Text(item.checked and 132 or 138), { color = (not item.checked) and inactive or nil, mouseOverText = string.format(et.Text(137), newName(group, item.rule)) })
+      row[7]:createText(et.Text(item.checked and 132 or 138), { color = (not item.checked) and inactive or nil, mouseOverText = string.format(et.Text(137), newName(group, item.rule)) })
     else
-      row[6]:createText(et.Text(133), { color = inactive })
+      row[7]:createText(et.Text(133), { color = inactive })
     end
 
-    for _, default in ipairs(item.defaults) do
+    if showValues and item.expanded then
+      local fields = et.Fields(kind, item.rule, item.match, group.knownFactions)
+      for _, field in ipairs(fields) do
+        local color = field.differs and Color["text_warning"] or nil
+        row = ftable:addRow(false, {})
+        row[3]:createText(labelled(field.label, field.ours), { wordwrap = true, color = color })
+        if field.theirs then
+          row[4]:createText(field.theirs, { wordwrap = true, color = color })
+        end
+      end
+      if #fields == 0 then
+        row = ftable:addRow(false, {})
+        row[3]:createText(et.Text(166), { color = inactive })
+      end
+    end
+
+    if item.status == "differs" and item.action == "merge" and item.checked then
+      for entryIndex, entry in ipairs(item.merge) do
+        row = ftable:addRow(true, {})
+        checkBox(row[2], entry.checked, true, tick(entry, keyRow(key .. ":merge:" .. entryIndex)))
+        row[3]:setColSpan(5):createText(entry.label)
+      end
+    end
+
+    for defaultIndex, default in ipairs(item.defaults) do
       local settable, same = defaultActive(default), default.status == "same"
       local set = settable and default.checked
       local holder = group.haveDefaults[default.slot.key]
       row = ftable:addRow(true, {})
-      checkBox(row[2], set, settable, tick(default))
+      checkBox(row[2], set, settable, tick(default, keyRow(key .. ":default:" .. defaultIndex)))
       row[3]:createText(default.slot.label, { color = same and inactive or nil })
       row[4]:createText(holder and string.format(et.Text(119), holder.name) or et.Text(136), { color = inactive })
-      row[5]:setColSpan(2):createText(et.Text(same and 135 or (set and 134 or 138)), { color = (not set) and inactive or nil })
+      row[5]:setColSpan(3):createText(et.Text(same and 135 or (set and 134 or 138)), { color = (not set) and inactive or nil })
     end
   end
 end
 
 -- right: the selected template against this game; everything above the rules stays in view
 function et.CreatePreview(menu, frame, x, y, width)
-  local ftable = frame:addTable(6, { tabOrder = 2, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "right" })
+  local ftable = frame:addTable(7, { tabOrder = 2, borderEnabled = true, width = width, x = x, y = y, maxVisibleHeight = Helper.viewHeight - y, defaultInteractiveObject = et.focus == "right" })
   ftable:setColWidth(1, Helper.standardTextHeight)
   ftable:setColWidth(2, Helper.standardTextHeight)
   ftable:setColWidthPercent(4, 28)
-  ftable:setColWidthPercent(5, 10)
-  ftable:setColWidthPercent(6, 18)
+  ftable:setColWidth(5, Helper.standardTextHeight)
+  ftable:setColWidthPercent(6, 10)
+  ftable:setColWidthPercent(7, 18)
   local preview = et.preview
   local inactive = Color["text_inactive"]
 
   local title = preview and et.DisplayName(preview.set) or et.Text(1)
   local row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(6):createText(title, Helper.headerRowCenteredProperties)
+  row[1]:setColSpan(7):createText(title, Helper.headerRowCenteredProperties)
   if et.message and et.message.side == "right" then
     row = ftable:addRow(false, { fixed = true })
-    row[1]:setColSpan(6):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
+    row[1]:setColSpan(7):createText(et.message.text, { wordwrap = true, color = Color["text_positive"] })
   end
   if not preview then
     if next(et.Store().sets) then
       row = ftable:addRow(false, {})
-      row[1]:setColSpan(6):createText(et.Text(1001), { wordwrap = true })
+      row[1]:setColSpan(7):createText(et.Text(1001), { wordwrap = true })
     end
     restoreRows(ftable, "right")
     return ftable
@@ -1454,9 +1501,9 @@ function et.CreatePreview(menu, frame, x, y, width)
 
   local set, plan = preview.set, et.Plan(preview)
   row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(6):createText(string.format(et.Text(111), et.DateText(set.savedAt), Helper.getPassedUTCTime(set.savedAt), et.GameTimeText(set.gameTime)))
+  row[1]:setColSpan(7):createText(string.format(et.Text(111), et.DateText(set.savedAt), Helper.getPassedUTCTime(set.savedAt), et.GameTimeText(set.gameTime)))
   row = ftable:addRow(false, { fixed = true })
-  row[1]:setColSpan(6):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
+  row[1]:setColSpan(7):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
 
   if et.confirm and et.confirm.kind == "load" then
     addConfirm(ftable, string.format(et.Text(103), planText(plan)), function()
@@ -1470,7 +1517,7 @@ function et.CreatePreview(menu, frame, x, y, width)
     end, true)
   else
     row = ftable:addRow(true, { fixed = true })
-    row[1]:setColSpan(6):createButton({ active = plan.total > 0 }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
+    row[1]:setColSpan(7):createButton({ active = plan.total > 0 }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
     row[1].handlers.onClick = function()
       et.confirm = { kind = "load" }
       et.message = nil
@@ -1481,14 +1528,15 @@ function et.CreatePreview(menu, frame, x, y, width)
   row = ftable:addRow(false, { fixed = true })
   row[2]:setColSpan(2):createText(et.Text(117), { color = inactive })
   row[4]:createText(et.Text(116), { color = inactive })
-  row[5]:createText(et.Text(113), { color = inactive })
-  row[6]:createText(et.Text(114), { color = inactive })
+  row[5]:setColSpan(2):createText(et.Text(113), { color = inactive })
+  row[7]:createText(et.Text(114), { color = inactive })
+  local keys = {}
   for _, group in ipairs(preview.groups) do
     if #group.items > 0 then
-      et.AddGroup(menu, ftable, group)
+      et.AddGroup(menu, ftable, group, keys)
     end
   end
-  restoreRows(ftable, "right")
+  restoreRows(ftable, "right", keys)
   return ftable
 end
 

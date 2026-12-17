@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Guardar las reglas de esta partida</t>
-      <t id="101">Esta partida ya tiene %s plantillas guardadas manualmente, el límite fijado en las opciones de extensiones. Elimina una para guardar una nueva.</t>
+      <t id="101">Esta partida ya tiene %s plantillas guardadas manualmente, el límite fijado en el menú Extension Options. Elimina una para guardar una nueva.</t>
       <t id="102">¿Eliminar la plantilla "%s"? Las reglas de esta partida no cambian.</t>
       <t id="103">¿Cargar en esta partida: %s?</t>
       <t id="104">Cargar los elementos marcados en esta partida: %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Crear una regla nueva</t>
       <t id="129">Para todas: %s</t>
       <t id="130">Una plantilla contiene las leyes de comercio, las listas negras y las anulaciones de autorización para abrir fuego de una partida, con sus valores por defecto, tal como estaban en un momento dado. Guárdala aquí y cárgala después en cualquiera de tus partidas, en su totalidad o en parte.</t>
-      <t id="131">Marca lo que quieras cargar. Cada regla de la plantilla pasa a ser una regla nueva o se incorpora a una regla que esta partida ya tiene: elígela en "Regla de esta partida". Señala el nombre de una regla o "Diferente" para ver los detalles.</t>
+      <t id="131">Marca lo que quieras cargar. Cada regla de la plantilla pasa a ser una regla nueva o se incorpora a una regla que esta partida ya tiene: elígela en "Regla de esta partida". Señala el nombre de una regla, "Nueva" o "Diferente" para ver los detalles; + muestra los valores bajo la regla.</t>
       <t id="132">Crear</t>
       <t id="133">Nada que cargar</t>
       <t id="134">Establecer por defecto</t>

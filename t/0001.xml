@@ -43,7 +43,7 @@
       <t id="128">Create a new rule</t>
       <t id="129">For all: %s</t>
       <t id="130">A template holds the trade rules, blacklists and fire authorisation overrides of one game, with their defaults, as they were at one moment. Save it here, then load it in any game of yours, in full or in part.</t>
-      <t id="131">Tick what to load. Each rule of the template becomes a new rule, or goes into a rule this game already has: choose it under "Rule of this game". Point at a rule name or at "Different" to see the details.</t>
+      <t id="131">Tick what to load. Each rule of the template becomes a new rule, or goes into a rule this game already has: choose it under "Rule of this game". Point at a rule name, at "New" or at "Different" to see the details; + opens the values under the rule.</t>
       <t id="132">Create</t>
       <t id="133">Nothing to load</t>
       <t id="134">Set as default</t>

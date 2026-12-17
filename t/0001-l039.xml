@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Salva le regole di questa partita</t>
-      <t id="101">Questa partita ha già %s modelli salvati manualmente, il limite impostato nelle Opzioni estensioni. Elimina un modello per salvarne uno nuovo.</t>
+      <t id="101">Questa partita ha già %s modelli salvati manualmente, il limite impostato nel menu Extension Options. Elimina un modello per salvarne uno nuovo.</t>
       <t id="102">Eliminare il modello "%s"? Le regole di questa partita restano invariate.</t>
       <t id="103">Caricare in questa partita: %s?</t>
       <t id="104">Carica in questa partita gli elementi selezionati: %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Crea una nuova regola</t>
       <t id="129">Per tutti: %s</t>
       <t id="130">Un modello contiene le regole commerciali, le liste nere e gli override di autorizzazione al fuoco di una partita, con i relativi default, così come erano in un dato momento. Salvalo qui, poi caricalo in qualsiasi tua partita, in tutto o in parte.</t>
-      <t id="131">Seleziona cosa caricare. Ogni regola del modello diventa una nuova regola oppure confluisce in una regola già presente in questa partita: sceglila sotto "Regola di questa partita". Punta il nome di una regola o "Diverso" per vedere i dettagli.</t>
+      <t id="131">Seleziona cosa caricare. Ogni regola del modello diventa una nuova regola oppure confluisce in una regola già presente in questa partita: sceglila sotto "Regola di questa partita". Punta il nome di una regola, "Nuovo" o "Diverso" per vedere i dettagli; + mostra i valori sotto la regola.</t>
       <t id="132">Crea</t>
       <t id="133">Niente da caricare</t>
       <t id="134">Imposta come default</t>

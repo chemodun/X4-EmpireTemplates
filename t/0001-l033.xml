@@ -9,7 +9,7 @@
 
       <!-- Page: buttons and confirms (100-109) -->
       <t id="100">Sauver les règles de cette partie</t>
-      <t id="101">Cette partie a déjà %s modèles sauvés manuellement, la limite fixée dans les options des extensions. Supprimez-en un pour en sauver un nouveau.</t>
+      <t id="101">Cette partie a déjà %s modèles sauvés manuellement, la limite fixée dans le menu Extension Options. Supprimez-en un pour en sauver un nouveau.</t>
       <t id="102">Supprimer le modèle "%s" ? Les règles de cette partie ne changent pas.</t>
       <t id="103">Charger dans cette partie : %s ?</t>
       <t id="104">Charger les éléments cochés dans cette partie : %s</t>
@@ -43,7 +43,7 @@
       <t id="128">Créer une règle</t>
       <t id="129">Pour tous : %s</t>
       <t id="130">Un modèle contient les règles commerciales, les listes noires et les ordres forcés d'ouvrir le feu d'une partie, avec leurs défauts, tels qu'ils étaient à un instant donné. Sauvez-le ici, puis chargez-le dans n'importe laquelle de vos parties, en tout ou en partie.</t>
-      <t id="131">Cochez ce qu'il faut charger. Chaque règle du modèle devient une nouvelle règle, ou est versée dans une règle que cette partie possède déjà : choisissez-la sous "Règle de cette partie". Pointez un nom de règle ou "Différent" pour voir les détails.</t>
+      <t id="131">Cochez ce qu'il faut charger. Chaque règle du modèle devient une nouvelle règle, ou est versée dans une règle que cette partie possède déjà : choisissez-la sous "Règle de cette partie". Pointez un nom de règle, "Nouveau" ou "Différent" pour voir les détails ; + affiche les valeurs sous la règle.</t>
       <t id="132">Créer</t>
       <t id="133">Rien à charger</t>
       <t id="134">Définir par défaut</t>
