@@ -70,6 +70,16 @@
       <t id="163">%s nur in diesem Spiel: %s</t>
       <t id="164">%s: Vorlage %s, dieses Spiel %s</t>
       <t id="166">Die Regel ist leer.</t>
+      <t id="167">Nur in diesem Spiel</t>
+      <t id="168">Wird durch Ersetzen gelöscht</t>
+      <t id="169">Bleibt</t>
+      <t id="170">Die Regeln dieses Spiels ersetzen: %s</t>
+      <t id="171">Die Regeln dieses Spiels ersetzen: %s?</t>
+      <t id="172">%s gelöscht</t>
+      <t id="173">Lädt die markierten Elemente. Die Regeln, die nur dieses Spiel hat, bleiben unverändert.</t>
+      <t id="174">Lädt die markierten Elemente wie Laden und löscht dann die markierten Regeln, die nur dieses Spiel hat. Stationen und Schiffe, die eine gelöschte Regel nutzen, kehren zum Standard zurück.</t>
+      <t id="175">Keine Regel der Vorlage zielt auf diese Regel. Ersetzen löscht sie, solange sie markiert ist; Laden behält sie.</t>
+      <t id="176">Ersetzt: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Noch keine Vorlagen. Drücke "Regeln dieses Spiels speichern", um die erste zu erstellen.</t>

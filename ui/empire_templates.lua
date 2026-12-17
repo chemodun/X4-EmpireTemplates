@@ -963,6 +963,26 @@ function et.UpdateDefaults(group)
   end
 end
 
+-- rules of this game no template rule is aimed at; Replace deletes the ticked ones
+function et.Extras(group)
+  local aimed, extras = {}, {}
+  for _, item in ipairs(group.items) do
+    if item.match then
+      aimed[tostring(item.match.id)] = true
+    end
+  end
+  for _, rule in ipairs(group.current) do
+    if not aimed[tostring(rule.id)] then
+      extras[#extras + 1] = rule
+    end
+  end
+  return extras
+end
+
+local function extraChecked(group, rule)
+  return not group.keep[tostring(rule.id)]
+end
+
 -- rules start paired by name; the player can aim each at any rule of this game of the same kind
 function et.BuildPreview(gameId)
   local set = gameId and et.GetSet(gameId)
@@ -975,7 +995,7 @@ function et.BuildPreview(gameId)
   for _, kind in ipairs(et.kinds) do
     local rules = set[kind.field] --[[@as table[] ]]
     local current = game[kind.key]
-    local group = { kind = kind, items = {}, defaults = {}, current = current, haveDefaults = {}, knownFactions = knownFactions }
+    local group = { kind = kind, items = {}, defaults = {}, current = current, haveDefaults = {}, knownFactions = knownFactions, keep = {} }
     for key, index in pairs(et.DefaultIndex(kind.key, current)) do
       group.haveDefaults[key] = current[index]
     end
@@ -1023,10 +1043,15 @@ local function groupMode(group)
   return mode or "overwrite"
 end
 
--- what a load would do with the ticks and choices as they are; changes = rows that differ from this game at all
+-- what a load would do with the ticks and choices as they are; changes = rows that differ from this game at all; deleted = Replace only
 function et.Plan(preview)
-  local plan = { created = 0, updated = 0, merged = 0, defaults = 0, total = 0, changes = 0 }
+  local plan = { created = 0, updated = 0, merged = 0, defaults = 0, total = 0, changes = 0, deleted = 0 }
   for _, group in ipairs(preview.groups) do
+    for _, rule in ipairs(et.Extras(group)) do
+      if extraChecked(group, rule) then
+        plan.deleted = plan.deleted + 1
+      end
+    end
     for _, item in ipairs(group.items) do
       if itemActive(item) then
         plan.changes = plan.changes + 1
@@ -1060,9 +1085,9 @@ function et.Plan(preview)
   return plan
 end
 
-local function planText(plan)
+local function planText(plan, replace)
   local parts = {}
-  for _, part in ipairs({ { plan.created, 106 }, { plan.updated, 107 }, { plan.merged, 108 }, { plan.defaults, 109 } }) do
+  for _, part in ipairs({ { plan.created, 106 }, { plan.updated, 107 }, { plan.merged, 108 }, { plan.defaults, 109 }, { replace and plan.deleted or 0, 172 } }) do
     if part[1] > 0 then
       parts[#parts + 1] = string.format(et.Text(part[2]), part[1])
     end
@@ -1080,11 +1105,19 @@ local function newName(group, rule)
   return rule.name
 end
 
-function et.Load(preview)
+local removeRule = {
+  traderule = function(id) C.RemoveTradeRule(id) end,
+  blacklist = function(id) C.RemoveBlacklist(id) end,
+  fightrule = function(id) C.RemoveFightRule(id) end,
+}
+
+-- replace: after the load, also delete the ticked rules of this game no template rule is aimed at
+function et.Load(preview, replace)
   local ctx = { factions = et.KnownFactions(), dropped = 0 }
-  local n = { created = 0, updated = 0, merged = 0, copied = 0, defaults = 0 }
+  local n = { created = 0, updated = 0, merged = 0, copied = 0, defaults = 0, deleted = 0 }
   for _, group in ipairs(preview.groups) do
     local kind = group.kind.key
+    local extras = replace and et.Extras(group) or {}
     -- rows aimed at the same rule build on each other
     local written = {}
     for _, item in ipairs(group.items) do
@@ -1127,9 +1160,16 @@ function et.Load(preview)
         n.defaults = n.defaults + 1
       end
     end
+    for _, rule in ipairs(extras) do
+      if extraChecked(group, rule) then
+        removeRule[kind](rule.id)
+        n.deleted = n.deleted + 1
+        et.Trace("%s '%s' deleted", kind, rule.name)
+      end
+    end
   end
-  et.Debug("loaded %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d entries left out", preview.set.key, n.created, n.updated, n.merged, n.copied, n.defaults, ctx.dropped)
-  local message = string.format(et.Text(1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults }))
+  et.Debug("%s %s: %d created, %d updated, %d merged, %d copied, %d defaults, %d deleted, %d entries left out", replace and "replaced from" or "loaded", preview.set.key, n.created, n.updated, n.merged, n.copied, n.defaults, n.deleted, ctx.dropped)
+  local message = string.format(et.Text(replace and 176 or 1002), planText({ created = n.created + n.copied, updated = n.updated, merged = n.merged, defaults = n.defaults, deleted = n.deleted }, replace))
   if ctx.dropped > 0 then
     message = message .. " " .. string.format(et.Text(1004), ctx.dropped)
   end
@@ -1329,7 +1369,15 @@ local function checkBox(cell, checked, active, onClick)
   cell.handlers.onClick = function(_, value) onClick(value) end
 end
 
--- a group: title row, then per template rule its row, its value rows when expanded, its merge entries and the defaults it holds in the template
+local function ruleName(kind, rule)
+  if kind == "blacklist" then
+    return rule.name .. " (" .. ReadText(1001, et.blacklistTypes[rule.type] or 9165) .. ")"
+  end
+  return rule.name
+end
+
+-- a group: title row, then per template rule its row, its value rows when expanded, its merge entries and the defaults it holds in the template;
+-- last the rules only this game has
 function et.AddGroup(menu, ftable, group, keys)
   local kind = group.kind.key
   local inactive = Color["text_inactive"]
@@ -1360,6 +1408,11 @@ function et.AddGroup(menu, ftable, group, keys)
       allChecked = allChecked and default.checked
     end
   end
+  local extras = et.Extras(group)
+  for _, rule in ipairs(extras) do
+    active = active + 1
+    allChecked = allChecked and extraChecked(group, rule)
+  end
 
   local row = ftable:addRow(true, {})
   local groupKey = keyRow("group:" .. kind)
@@ -1371,6 +1424,9 @@ function et.AddGroup(menu, ftable, group, keys)
     end
     for _, default in ipairs(group.defaults) do
       default.checked = checked
+    end
+    for _, rule in ipairs(extras) do
+      group.keep[tostring(rule.id)] = (not checked) or nil
     end
     refresh(groupKey)
   end)
@@ -1396,11 +1452,7 @@ function et.AddGroup(menu, ftable, group, keys)
     row = ftable:addRow(true, {})
     local key = keyRow("rule:" .. kind .. ":" .. index)
     checkBox(row[1], item.checked and loadable, loadable, tick(item, key))
-    local name = item.rule.name
-    if kind == "blacklist" then
-      name = name .. " (" .. ReadText(1001, et.blacklistTypes[item.rule.type] or 9165) .. ")"
-    end
-    row[2]:setColSpan(2):createText(name, { color = (not loadable) and inactive or nil, mouseOverText = et.Describe(kind, item.rule, group.knownFactions) })
+    row[2]:setColSpan(2):createText(ruleName(kind, item.rule), { color = (not loadable) and inactive or nil, mouseOverText = et.Describe(kind, item.rule, group.knownFactions) })
     row[4]:createDropDown(targetOptions(group, item), { startOption = item.match and tostring(item.match.id) or "new", height = Helper.standardTextHeight })
     row[4].handlers.onDropDownConfirmed = function(_, id)
       local match
@@ -1469,6 +1521,20 @@ function et.AddGroup(menu, ftable, group, keys)
       row[5]:setColSpan(3):createText(et.Text(same and 135 or (set and 134 or 138)), { color = (not set) and inactive or nil })
     end
   end
+
+  for _, rule in ipairs(extras) do
+    local id = tostring(rule.id)
+    local delete = extraChecked(group, rule)
+    row = ftable:addRow(true, {})
+    local key = keyRow("extra:" .. kind .. ":" .. id)
+    checkBox(row[1], delete, true, function(checked)
+      group.keep[id] = (not checked) or nil
+      refresh(key)
+    end)
+    row[2]:setColSpan(2):createText(ruleName(kind, rule), { mouseOverText = et.Describe(kind, rule, group.knownFactions) })
+    row[6]:createText(et.Text(167), { mouseOverText = et.Text(175) })
+    row[7]:createText(et.Text(delete and 168 or 169), { color = delete and Color["text_negative"] or inactive })
+  end
 end
 
 -- right: the selected template against this game; everything above the rules stays in view
@@ -1505,10 +1571,11 @@ function et.CreatePreview(menu, frame, x, y, width)
   row = ftable:addRow(false, { fixed = true })
   row[1]:setColSpan(7):createText(et.Text(plan.changes > 0 and 131 or 1005), { wordwrap = true, color = inactive })
 
-  if et.confirm and et.confirm.kind == "load" then
-    addConfirm(ftable, string.format(et.Text(103), planText(plan)), function()
+  if et.confirm and (et.confirm.kind == "load" or et.confirm.kind == "replace") then
+    local replace = et.confirm.kind == "replace"
+    addConfirm(ftable, string.format(et.Text(replace and 171 or 103), planText(plan, replace)), function()
       et.confirm = nil
-      et.message = { side = "right", text = et.Load(preview) }
+      et.message = { side = "right", text = et.Load(preview, replace) }
       et.preview = et.BuildPreview(et.selected)
       et.Refresh(menu, "right")
     end, function()
@@ -1516,13 +1583,18 @@ function et.CreatePreview(menu, frame, x, y, width)
       et.Refresh(menu, "right")
     end, true)
   else
-    row = ftable:addRow(true, { fixed = true })
-    row[1]:setColSpan(7):createButton({ active = plan.total > 0 }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
-    row[1].handlers.onClick = function()
-      et.confirm = { kind = "load" }
-      et.message = nil
-      et.Refresh(menu, "right")
+    local function ask(kind)
+      return function()
+        et.confirm = { kind = kind }
+        et.message = nil
+        et.Refresh(menu, "right")
+      end
     end
+    row = ftable:addRow(true, { fixed = true })
+    row[1]:setColSpan(3):createButton({ active = plan.total > 0, mouseOverText = et.Text(173) }):setText(string.format(et.Text(104), plan.total), { halign = "center" })
+    row[1].handlers.onClick = ask("load")
+    row[4]:setColSpan(4):createButton({ active = plan.total + plan.deleted > 0, mouseOverText = et.Text(174) }):setText(string.format(et.Text(170), plan.total + plan.deleted), { halign = "center" })
+    row[4].handlers.onClick = ask("replace")
   end
 
   row = ftable:addRow(false, { fixed = true })
@@ -1532,7 +1604,7 @@ function et.CreatePreview(menu, frame, x, y, width)
   row[7]:createText(et.Text(114), { color = inactive })
   local keys = {}
   for _, group in ipairs(preview.groups) do
-    if #group.items > 0 then
+    if #group.items > 0 or #group.current > 0 then
       et.AddGroup(menu, ftable, group, keys)
     end
   end

@@ -70,6 +70,16 @@
       <t id="163">%s solo en esta partida: %s</t>
       <t id="164">%s: plantilla %s, esta partida %s</t>
       <t id="166">La regla está vacía.</t>
+      <t id="167">Solo en esta partida</t>
+      <t id="168">Eliminada al reemplazar</t>
+      <t id="169">Se conserva</t>
+      <t id="170">Reemplazar las reglas de esta partida: %s</t>
+      <t id="171">¿Reemplazar las reglas de esta partida: %s?</t>
+      <t id="172">%s eliminadas</t>
+      <t id="173">Carga los elementos marcados. Las reglas que solo tiene esta partida se quedan como están.</t>
+      <t id="174">Carga los elementos marcados igual que Cargar y después elimina las reglas marcadas que solo tiene esta partida. Las estaciones y naves que usan una regla eliminada vuelven a la regla por defecto.</t>
+      <t id="175">Ninguna regla de la plantilla apunta a esta regla. Reemplazar la elimina mientras esté marcada; Cargar la conserva.</t>
+      <t id="176">Reemplazado: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Todavía no hay plantillas. Pulsa "Guardar las reglas de esta partida" para crear la primera.</t>

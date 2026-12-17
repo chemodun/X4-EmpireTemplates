@@ -70,6 +70,16 @@
       <t id="163">%s pouze v této hře: %s</t>
       <t id="164">%s: šablona %s, tato hra %s</t>
       <t id="166">Pravidlo je prázdné.</t>
+      <t id="167">Pouze v této hře</t>
+      <t id="168">Smaže Nahradit</t>
+      <t id="169">Ponecháno</t>
+      <t id="170">Nahradit pravidla této hry: %s</t>
+      <t id="171">Nahradit pravidla této hry: %s?</t>
+      <t id="172">%s smazáno</t>
+      <t id="173">Nahraje zaškrtnuté položky. Pravidla, která má jen tato hra, zůstanou beze změny.</t>
+      <t id="174">Nahraje zaškrtnuté položky jako Nahrát a pak smaže zaškrtnutá pravidla, která má jen tato hra. Stanice a lodě, které smazané pravidlo používají, se vrátí k výchozímu.</t>
+      <t id="175">Na toto pravidlo nemíří žádné pravidlo šablony. Nahradit ho smaže, dokud je zaškrtnuté; Nahrát ho ponechá.</t>
+      <t id="176">Nahrazeno: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Zatím žádné šablony. Stisknutím "Uložit pravidla této hry" vytvoříte první.</t>

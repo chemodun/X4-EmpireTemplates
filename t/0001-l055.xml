@@ -70,6 +70,16 @@
       <t id="163">%s apenas neste jogo: %s</t>
       <t id="164">%s: modelo %s, este jogo %s</t>
       <t id="166">A regra está vazia.</t>
+      <t id="167">Apenas neste jogo</t>
+      <t id="168">Apagada por Substituir</t>
+      <t id="169">Mantida</t>
+      <t id="170">Substituir as regras deste jogo: %s</t>
+      <t id="171">Substituir as regras deste jogo: %s?</t>
+      <t id="172">%s apagadas</t>
+      <t id="173">Carrega os itens marcados. As regras que só este jogo tem permanecem como estão.</t>
+      <t id="174">Carrega os itens marcados como Carregar e depois apaga as regras marcadas que só este jogo tem. Estações e naves que usam uma regra apagada voltam ao padrão.</t>
+      <t id="175">Nenhuma regra do modelo aponta para esta regra. Substituir a apaga enquanto estiver marcada; Carregar a mantém.</t>
+      <t id="176">Substituído: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Nenhum modelo ainda. Pressione "Salvar as regras deste jogo" para criar o primeiro.</t>

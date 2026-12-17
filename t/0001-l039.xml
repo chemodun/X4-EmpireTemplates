@@ -70,6 +70,16 @@
       <t id="163">%s solo in questa partita: %s</t>
       <t id="164">%s: modello %s, questa partita %s</t>
       <t id="166">La regola è vuota.</t>
+      <t id="167">Solo in questa partita</t>
+      <t id="168">Eliminata da Sostituisci</t>
+      <t id="169">Mantenuta</t>
+      <t id="170">Sostituisci le regole di questa partita: %s</t>
+      <t id="171">Sostituire le regole di questa partita: %s?</t>
+      <t id="172">%s eliminate</t>
+      <t id="173">Carica gli elementi selezionati. Le regole che ha solo questa partita restano invariate.</t>
+      <t id="174">Carica gli elementi selezionati come Carica, poi elimina le regole selezionate che ha solo questa partita. Le stazioni e le navi che usano una regola eliminata tornano al default.</t>
+      <t id="175">Nessuna regola del modello è destinata a questa regola. Sostituisci la elimina finché è selezionata; Carica la mantiene.</t>
+      <t id="176">Sostituito: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Nessun modello per ora. Premi "Salva le regole di questa partita" per creare il primo.</t>

@@ -70,6 +70,16 @@
       <t id="163">%s only in this game: %s</t>
       <t id="164">%s: template %s, this game %s</t>
       <t id="166">The rule is empty.</t>
+      <t id="167">Only in this game</t>
+      <t id="168">Deleted by Replace</t>
+      <t id="169">Kept</t>
+      <t id="170">Replace the rules of this game: %s</t>
+      <t id="171">Replace the rules of this game: %s?</t>
+      <t id="172">%s deleted</t>
+      <t id="173">Loads the ticked items. The rules that only this game has stay as they are.</t>
+      <t id="174">Loads the ticked items as Load does, then deletes the ticked rules that only this game has. Stations and ships that use a deleted rule go back to the default.</t>
+      <t id="175">No rule of the template is aimed at this rule. Replace deletes it while it is ticked; Load keeps it.</t>
+      <t id="176">Replaced: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">No templates yet. Press "Save the rules of this game" to make the first one.</t>

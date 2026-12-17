@@ -70,6 +70,16 @@
       <t id="163">%s uniquement dans cette partie : %s</t>
       <t id="164">%s : modèle %s, cette partie %s</t>
       <t id="166">La règle est vide.</t>
+      <t id="167">Uniquement dans cette partie</t>
+      <t id="168">Supprimée par Remplacer</t>
+      <t id="169">Conservée</t>
+      <t id="170">Remplacer les règles de cette partie : %s</t>
+      <t id="171">Remplacer les règles de cette partie : %s ?</t>
+      <t id="172">%s supprimés</t>
+      <t id="173">Charge les éléments cochés. Les règles que seule cette partie possède restent telles quelles.</t>
+      <t id="174">Charge les éléments cochés comme Charger, puis supprime les règles cochées que seule cette partie possède. Les stations et les vaisseaux qui utilisent une règle supprimée reviennent au réglage par défaut.</t>
+      <t id="175">Aucune règle du modèle ne vise cette règle. Remplacer la supprime tant qu'elle est cochée ; Charger la conserve.</t>
+      <t id="176">Remplacé : %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Aucun modèle pour l'instant. Appuyez sur "Sauver les règles de cette partie" pour créer le premier.</t>

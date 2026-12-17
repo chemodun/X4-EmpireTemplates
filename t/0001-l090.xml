@@ -70,6 +70,16 @@
       <t id="163">%s yalnızca bu oyunda: %s</t>
       <t id="164">%s: şablon %s, bu oyun %s</t>
       <t id="166">Kural boş.</t>
+      <t id="167">Yalnızca bu oyunda</t>
+      <t id="168">Değiştir ile silinir</t>
+      <t id="169">Korunur</t>
+      <t id="170">Bu oyunun kurallarını değiştir: %s</t>
+      <t id="171">Bu oyunun kurallarını değiştir: %s?</t>
+      <t id="172">%s silindi</t>
+      <t id="173">İşaretli öğeleri yükler. Yalnızca bu oyunda olan kurallar olduğu gibi kalır.</t>
+      <t id="174">İşaretli öğeleri Yükle gibi yükler, ardından yalnızca bu oyunda olan işaretli kuralları siler. Silinen bir kuralı kullanan istasyonlar ve gemiler varsayılana döner.</t>
+      <t id="175">Şablonun hiçbir kuralı bu kurala yönelik değil. İşaretli olduğu sürece Değiştir onu siler; Yükle korur.</t>
+      <t id="176">Değiştirildi: %s.</t>
 
       <!-- Messages (1000+) -->
       <t id="1000">Henüz şablon yok. İlkini oluşturmak için "Bu oyunun kurallarını kaydet" düğmesine basın.</t>
